@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio office game</title>
-<meta name="claude:search" content="A cozy 2D game set inside a game development studio office with desks, computers, plants, posters, a bookshelf and an arcade cabinet. Walk around the scrolling office, right-click or tap each of twelve team members in formal suits to hear a short, simple description of their job out loud, answer an easy question about it, then play twelve different mini games and aim for at least one star in each, one per role, from animator and developer to writer, UI designer, marketing manager and studio director. Unlock office decorations with stars, pet the office cat, take a daily challenge, collect trophies and play chiptune background music. Works on phones with a touch joystick and tap controls. An office life sim with a mini game collection and star ratings.">
+<meta name="claude:search" content="A cozy 2D game set inside a game development studio office with desks, computers, plants, posters, a bookshelf and an arcade cabinet. Walk around the scrolling office, right-click or tap each of twelve team members in formal suits to hear a short, simple description of their job out loud, answer a different question about it each visit, then play twelve different mini games and aim for at least one star in each, one per role, from animator and developer to writer, UI designer, marketing manager and studio director. Unlock office decorations with stars, pet the office cat, take a daily challenge, collect trophies and play chiptune background music. Works on phones with a touch joystick and tap controls. An office life sim with a mini game collection and star ratings.">
 <meta name="theme-color" content="#1d1a26">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -412,10 +412,27 @@ const SKILLS={anim:['Drawing','Timing','Acting out movement','Patience'],dev:['L
 const VOX={anim:['f',1.15],dev:['m',1],art:['f',1.25],snd:['m',.85],ui:['m',1.1],wr:['f',1],gd:['f',1.1],qa:['m',.95],pm:['f',.95],cm:['m',1.15],mk:['f',1.05],dir:['m',.8]};
 /* short, simple job descriptions */
 const ABOUT={anim:'I make the characters move. Every walk, jump and smile in the game is my work.',dev:'I write the code that makes the game work when you press a button.',art:'I draw the heroes, monsters and worlds out of tiny squares called pixels.',snd:'I make every sound you hear: footsteps, coins, explosions and music.',ui:'I design the menus, buttons and health bars you see on the screen.',wr:'I write the story and the words the characters say.',gd:'I invent the rules and the levels, and I make sure the game is fun.',qa:'I play the game again and again to find bugs before the players do.',pm:'I make the plan and help the team finish the game on time.',cm:'I talk with the players every day and share the studio news.',mk:'I help people find our game with trailers and ads.',dir:'I lead the whole studio and make the big decisions.'};
-/* one easy question per job: [question, right answer, wrong, wrong] */
-const QUIZ={anim:['What does an animator do?','Makes characters move','Fixes the Wi-Fi','Sells tickets'],dev:['What does a developer write?','Code','Songs','Letters'],art:['What tiny squares do I draw with?','Pixels','Bricks','Stickers'],snd:['What do I make for the game?','Sounds and music','Menus','Pizza'],ui:['What do I design?','Menus and buttons','Car engines','Clothes'],wr:['What do I write?','The story','The code','The prices'],gd:['What do I invent?','The rules and levels','New colours','Phones'],qa:['What do I look for in the game?','Bugs','Coins','Snacks'],pm:['What do I help the team do?','Finish on time','Draw monsters','Sing songs'],cm:['Who do I talk with every day?','The players','Robots','Nobody'],mk:['How do I help people find our game?','Trailers and ads','I hide it','I fix bugs'],dir:['What do I lead?','The whole studio','Only the cat','The coffee machine']};
+/* job questions: [question, right answer, wrong, wrong, wrong]. Each card picks one at random,
+   or asks which skill or tool the teammate just named, so you have to listen. */
+const QUIZ={
+ anim:[['What does an animator do?','Makes characters move','Designs the menus','Writes the dialogue','Plans the budget'],['What makes a jump look bouncy?','Squash and stretch','A louder sound','A bigger menu','More levels']],
+ dev:[['What does a gameplay developer write?','Code','Trailers','Dialogue','Music'],['Who finds the bugs I have to fix?','The QA tester','The marketing manager','The animator','The sound designer']],
+ art:[['What tiny squares do I draw with?','Pixels','Keyframes','Fonts','Polygons'],['What is a colour palette?','The set of colours I use','A paint brush','A drawing table','A kind of pixel']],
+ snd:[['What do I make for the game?','Sounds and music','Menus and buttons','Levels','Trailers'],['Which of these is part of my job?','Recording footsteps','Drawing tiles','Writing code','Answering players']],
+ ui:[['What does UI stand for?','User interface','Unique image','Ultra items','Unity input'],['What do I design?','Menus, buttons and health bars','Monsters','Sound effects','The story']],
+ wr:[['What do I write?','The story and dialogue','The code','The store page','Bug reports'],['What is dialogue?','The words characters say','A kind of music','A menu screen','A game engine']],
+ gd:[['What does a game designer invent?','The rules and levels','The music','The code','The trailers'],['Why do I watch people playtest?','To make the game more fun','To draw new pixels','To record sounds','To sell more copies']],
+ qa:[['What does QA stand for?','Quality assurance','Quick action','Question and answer','Quest adventure'],['What do I write when I find a bug?','A bug report','A song','A trailer','A story']],
+ pm:[['What does a producer do?','Keeps the team on schedule','Draws the characters','Makes the music','Writes the code'],['What is a deadline?','The day work must be finished','A type of bug','A game level','A sound effect']],
+ cm:[['Who do I talk with every day?','The players','Only the director','Robots','Nobody'],['What are patch notes?','A list of what changed in an update','A music track','A drawing','A bug']],
+ mk:[['How do I help people find our game?','Trailers and ads','Fixing bugs','Drawing levels','Writing code'],['What does a game trailer show?','The best moments of the game','The source code','The budget','The bug list']],
+ dir:[['What does a studio director lead?','The whole studio','Only the sound team','The coffee machine','Only the cat'],['Who helps me most with the schedule?','The producer','The pixel artist','The sound designer','The QA tester']]
+};
+function listenQ(n,kind){const mine=kind==='tool'?n.tools:n.skills,all=[...new Set(TEAM.flatMap(t=>kind==='tool'?t.tools:SKILLS[t.id]))].filter(x=>!mine.includes(x));
+  return[kind==='tool'?'Which tool did I say I use?':'Which skill did I say my job needs?',pick(mine.slice(0,2)),...shuffle(all).slice(0,3)]}
+function newQ(n){const pool=[...QUIZ[n.id],'tool','skill'].filter(q=>q!==n.lastQ),q=pick(pool);n.lastQ=q;n.curQ=typeof q==='string'?listenQ(n,q):q}
 const RATE=1.3;
-TEAM.forEach((n,i)=>{n.seed=i*1.37;n.bub='';n.bubT=0;n.flip=false;n.skills=SKILLS[n.id];n.about=ABOUT[n.id];n.quiz=QUIZ[n.id];n.greet=-1e9});
+TEAM.forEach((n,i)=>{n.seed=i*1.37;n.bub='';n.bubT=0;n.flip=false;n.skills=SKILLS[n.id];n.about=ABOUT[n.id];n.curQ=null;n.greet=-1e9});
 const nm=n=>(S.names[n.id]||'').trim()||n.name;
 const first=n=>nm(n).split(' ')[0];
 
@@ -434,7 +451,7 @@ function say(n,text,done){
   parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p.trim());if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.pitch=VOX[n.id][1];u.rate=RATE;u.onend=fin;u.onerror=fin;tok.u.push(u);try{SY.speak(u)}catch(e){fin()}});
 }
 const talking=n=>!!spk&&spk.n===n;
-const introTxt=n=>`Hi! I'm ${first(n)}, the ${n.role}. ${n.about} I need ${listTxt(n.skills.slice(0,2)).toLowerCase()}. I use ${listTxt(n.tools.slice(0,2))}. Quick question, boss: ${n.quiz[0]}`;
+const introTxt=n=>`Hi! I'm ${first(n)}, the ${n.role}. ${n.about} I need ${listTxt(n.skills.slice(0,2)).toLowerCase()}. I use ${listTxt(n.tools.slice(0,2))}. Quick question, boss: ${n.curQ[0]}`;
 
 /* ---------- office objects ---------- */
 const OBJ=[
@@ -878,12 +895,12 @@ function openCard(n){
   $('card').classList.add('on');$('card').firstElementChild.scrollTop=0;$('card').querySelector('details').open=false;cardAt=performance.now();
   const wait=!S.met[n.id],pb=$('cPlay');
   pb.disabled=wait;pb.textContent=wait?'Answer the question to play':'Play mini game';
-  renderQuiz(n);say(n,introTxt(n));
+  newQ(n);renderQuiz(n);say(n,introTxt(n));
   if(!coarse)(wait?$('qA').querySelector('button'):pb).focus();
 }
 /* the easy job question: the first right answer unlocks the mini game */
 function renderQuiz(n){
-  const[q,...opts]=n.quiz;$('qQ').textContent=q;$('qR').textContent='';
+  const[q,...opts]=n.curQ;$('qQ').textContent=q;$('qR').textContent='';
   $('qA').innerHTML=shuffle(opts.map((t,i)=>({t,ok:i===0}))).map(o=>`<button class="btn alt sm" data-ok="${o.ok?1:0}">${o.t}</button>`).join('');
   $('qA').querySelectorAll('button').forEach(b=>b.onclick=()=>answer(n,b));
 }
