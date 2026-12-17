@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio office game</title>
-<meta name="claude:search" content="A cozy 2D game set inside a game development studio office with desks, computers, plants, posters, a bookshelf and an arcade cabinet. Walk around the scrolling office, right-click or tap each of twelve team members in formal suits to hear a short, simple description of their job out loud, answer a different question about it each visit, then play twelve different mini games and aim for at least one star in each, one per role, from animator and developer to writer, UI designer, marketing manager and studio director. Unlock office decorations with stars, pet the office cat, take a daily challenge, collect trophies and play chiptune background music. Works on phones with a touch joystick and tap controls. An office life sim with a mini game collection and star ratings.">
+<meta name="claude:search" content="A cozy 2D game set inside a game development studio office with desks, computers, plants, posters, a bookshelf and an arcade cabinet. Walk around the scrolling office, right-click or tap each of fifteen team members in formal suits to hear a short, simple description of their job out loud, answer a different question about it each visit, then play fifteen different mini games and aim for at least one star in each, one per role, from animator, developer and concept artist to level designer, localization specialist, data analyst and studio director. Unlock office decorations with stars, pet the office cat, take a daily challenge, collect trophies and play chiptune background music. Works on phones with a touch joystick and tap controls. An office life sim with a mini game collection and star ratings.">
 <meta name="theme-color" content="#1d1a26">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -18,7 +18,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd54a,#1d1a26);--ink:light-dark(#1d1a26,#fff1c9);--panel:light-dark(#fff8e6,#2a2636);--line:light-dark(#1d1a26,#4d4566);--muted:light-dark(#57506a,#c4bad6);--acc:#ff5a3c;--chip:light-dark(#ffe7a3,#3a3450)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
 button{touch-action:manipulation}
@@ -124,6 +124,7 @@ aside h3 span{font:800 15px Nunito,sans-serif;color:var(--muted)}
 .more summary::-webkit-details-marker{display:none}
 .more summary::before{content:"\25B8";margin-right:8px;color:var(--acc)}
 .more[open] summary::before{content:"\25BE"}
+#cName,#sname,h2,h3,.qq,.mgb b,.daily .dh{letter-spacing:.02em}
 .rot{display:none;margin:8px 4px 0;font-size:14px;color:var(--muted);text-align:center}
 @media(max-width:560px){#mg{padding:0}#mg .box{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;box-shadow:none;padding:8px 6px}#mg #gc{max-height:none;width:100%;border-radius:8px}}
 @media(max-width:560px) and (orientation:portrait){.rot{display:block}}
@@ -138,8 +139,8 @@ aside h3 span{font:800 15px Nunito,sans-serif;color:var(--muted)}
     <input id="sname" maxlength="26" placeholder="Name your studio" autocomplete="off" spellcheck="false">
   </div>
   <div class="hbtns">
-    <div class="total">Goal <b id="goal">0</b> / <span id="gmax">12</span></div>
-    <div class="total">Stars <b id="tot">0</b> / <span id="max">36</span></div>
+    <div class="total">Goal <b id="goal">0</b> / <span id="gmax">15</span></div>
+    <div class="total">Stars <b id="tot">0</b> / <span id="max">45</span></div>
     <button class="btn alt" id="vo">Voice on</button>
     <button class="btn alt" id="mu" aria-pressed="false">Music off</button>
     <button class="btn alt" id="fs" hidden>Full screen</button>
@@ -159,7 +160,7 @@ aside h3 span{font:800 15px Nunito,sans-serif;color:var(--muted)}
   </section>
   <aside>
     <h2>The team</h2>
-    <p class="goalp"><b>Goal:</b> win at least 1 star in every mini game. That is 12 of the 36 stars. Then try for all 36!</p>
+    <p class="goalp"><b>Goal:</b> win at least 1 star in every mini game. That is 15 of the 45 stars. Then try for all 45!</p>
     <p class="goalp" id="next"></p>
     <div class="daily" id="daily"><div id="dTxt"></div><button class="btn sm" id="dGo">Go</button></div>
     <ul id="team"></ul>
@@ -211,8 +212,8 @@ aside h3 span{font:800 15px Nunito,sans-serif;color:var(--muted)}
   <div class="box wbox">
     <canvas id="wPic" width="240" height="200"></canvas>
     <h2 id="wT">Studio complete!</h2>
-    <p>You won at least one star from all 12 teammates. Your studio is ready to launch its first game.</p>
-    <p>Keep playing to collect all <b>36</b> stars.</p>
+    <p>You won at least one star from all 15 teammates. Your studio is ready to launch its first game.</p>
+    <p>Keep playing to collect all <b>45</b> stars.</p>
     <div class="row"><button class="btn" id="wOk">Keep playing</button></div>
   </div>
 </div>
@@ -229,7 +230,7 @@ aside h3 span{font:800 15px Nunito,sans-serif;color:var(--muted)}
 
 <script>
 {
-const W=1440,H=560,GW=480,GH=320,TAU=Math.PI*2;
+const W=1920,H=560,GW=480,GH=320,TAU=Math.PI*2;
 const $=i=>document.getElementById(i);
 const cv=$('world'),cx=cv.getContext('2d');
 const S={name:'',best:{},names:{},met:{},voice:true,won:false,decorN:-1,music:false,pets:0,owl:false,tro:null,daily:{done:'',streak:0,best:0}};
@@ -337,96 +338,133 @@ function drawPerson(c,L,x,y,s,t,o={}){
 const TEAM=[
  {id:'anim',name:'Layla Haddad',role:'Animator',x:212,y:322,game:'keyframe',
   look:{skin:'#f3c9a8',hair:'#2e1d14',hs:'bun',suit:'#8c2f39',shirt:'#fff8e6',pants:'#8c2f39',skirt:1,pocket:'#ffd23f'},
-  day:['Plans the key poses for new moves','Animates walk, run and jump cycles','Adds squash, stretch and follow-through','Checks each animation inside the game with the developers'],
-  tools:['Spine','Blender','Aseprite','Timing charts'],with:['Pixel artist','Gameplay developer','Game designer'],
+  day:['Plans the key poses for each new move','Animates running, jumping and falling','Adds squash and stretch so moves feel alive','Checks every animation inside the game'],
+  tools:['Spine','Blender','Aseprite','Timing charts'],with:['2D / 3D artist','Technical artist','Game developer'],
   path:'Study animation or illustration, learn the 12 principles of animation, and build a showreel of short, polished animation loops.',
-  fact:'Fills the margins of every meeting note with tiny flipbooks.',lines:['Twelve frames for one jump!','Anticipation is everything.','This walk cycle needs more bounce.']},
- {id:'dev',name:'Zayd Al-Amin',role:'Gameplay developer',x:427,y:322,game:'bugs',
+  fact:'Fills the margins of every meeting note with tiny flipbooks.',lines:['Twelve frames for one jump!','Anticipation is everything.','This run cycle needs more bounce.']},
+ {id:'dev',name:'Zayd Al-Amin',role:'Game developer',x:427,y:322,game:'bugs',
   look:{skin:'#c98e62',hair:'#1b1b1f',hs:'short',suit:'#1f3a68',shirt:'#dbeafe',pants:'#1f3a68',tie:'#e63946',acc:'glasses'},
-  day:['Writes code for new features','Fixes bugs found by the QA tester','Makes the game run smoothly on phones','Reviews code written by teammates'],
-  tools:['Unity','C#','Visual Studio','Git'],with:['Game designer','QA tester','Animator'],
+  day:['Writes code for new features','Connects the art, sound and controls','Fixes bugs reported by the tester','Makes the game run smoothly on phones'],
+  tools:['Unity','C#','Visual Studio','Git'],with:['Game designer','QA tester','Technical artist'],
   path:'Learn a programming language such as C# or C++, make small games in a game engine, and share them online as your portfolio.',
   fact:'Has given a name to every bug ever fixed in this office.',lines:['It works on my machine.','One more build...','Who touched the physics?']},
- {id:'art',name:'Mira Kowalski',role:'Pixel artist',x:642,y:322,game:'pixels',
+ {id:'art',name:'Mira Kowalski',role:'2D / 3D artist',x:642,y:322,game:'pixels',
   look:{skin:'#f6d5c0',hair:'#b5482e',hs:'long',suit:'#a0732a',shirt:'#fff8e6',pants:'#3d3550',bow:'#1d1a26'},
-  day:['Draws characters and enemies','Paints tilesets for new levels','Designs item and menu icons','Keeps all the art in one colour palette'],
-  tools:['Aseprite','Photoshop','Colour palettes','Sprite sheets'],with:['Animator','UI designer','Game designer'],
-  path:'Practise drawing every day, study colour and shape, and build a portfolio of characters, tiles and small animated scenes.',
-  fact:'Can guess the hex code of a colour by eye. Almost.',lines:['Only four colours. Trust me.','Needs one more highlight pixel.','The new tileset is done!']},
- {id:'snd',name:'Tariq Mansour',role:'Sound designer',x:857,y:322,game:'simon',
+  day:['Draws the final characters and enemies','Paints the ground, walls and backgrounds','Follows the concept art and the colour palette','Prepares art files for the technical artist'],
+  tools:['Photoshop','Aseprite','Blender','Colour palettes'],with:['Concept artist','Animator','Technical artist'],
+  path:'Practise drawing every day, learn 2D or 3D software, and build a portfolio of finished characters, objects and backgrounds.',
+  fact:'Can guess the hex code of a colour by eye. Almost.',lines:['Only four colours. Trust me.','Needs one more highlight.','The new background is done!']},
+ {id:'snd',name:'Tariq Mansour',role:'Sound designer and composer',x:857,y:322,game:'simon',
   look:{skin:'#8d5a3b',hair:'#141414',hs:'curly',suit:'#2f3640',shirt:'#e8e8ef',pants:'#2f3640',tie:'#ff9f1c',acc:'headphones',accC:'#ff5a3c'},
-  day:['Records and edits sound effects','Composes or edits music tracks','Mixes the volume of every sound','Connects sounds to events in the game'],
-  tools:['FMOD','Reaper','Microphones','Synthesizers'],with:['Gameplay developer','Game designer','Animator'],
+  day:['Records and edits sound effects','Composes the music for each level','Balances the volume of every sound','Connects sounds to actions in the game'],
+  tools:['FMOD','Reaper','Microphones','Synthesizers'],with:['Game developer','Game designer','Animator'],
   path:'Learn audio editing and music basics, record your own sound effects, and redesign the sound of game clips to show your skills.',
   fact:'The coin sound in the last game is a spoon tapping a mug.',lines:['Listen... hear that?','Needs more bass.','Recording footsteps on gravel.']},
- {id:'ui',name:'Kenji Park',role:'UI designer',x:1072,y:322,game:'stack',
+ {id:'ui',name:'Kenji Park',role:'UI / UX designer',x:1072,y:322,game:'stack',
   look:{skin:'#f1d3b3',hair:'#111111',hs:'slick',suit:'#264653',shirt:'#ffffff',pants:'#264653',bow:'#ffc233',acc:'tablet'},
-  day:['Sketches menu layouts','Designs buttons, icons and the HUD','Builds clickable prototypes','Tests whether players understand each screen'],
-  tools:['Figma','Photoshop','Unity UI','Wireframes'],with:['Pixel artist','Gameplay developer','Game designer'],
+  day:['Sketches menu layouts','Designs buttons, the health bar and the score','Builds clickable prototypes','Watches players to check the game is easy to understand'],
+  tools:['Figma','Photoshop','Unity UI','Wireframes'],with:['2D / 3D artist','Game developer','Localization specialist'],
   path:'Learn layout, typography and colour, redesign menus from games you like, and show the before and after in a portfolio.',
   fact:'Has redesigned the office coffee machine menu twice.',lines:['Is this button big enough?','Fewer words, clearer icons.','Testing the new menu.']},
- {id:'wr',name:'Yasmin Noor',role:'Narrative writer',x:1287,y:322,game:'story',
+ {id:'wr',name:'Yasmin Noor',role:'Narrative designer',x:1287,y:322,game:'story',
   look:{skin:'#e0ac69',hair:'#2e1d14',hs:'long',suit:'#6b4226',shirt:'#fff8e6',pants:'#4a3020',tie:'#2a9d8f',acc:'book'},
-  day:['Writes dialogue for characters','Plans the main story and side quests','Writes item and quest descriptions','Works with designers on big story moments'],
-  tools:['Google Docs','Twine','Story maps','Dialogue editors'],with:['Game designer','Animator','Sound designer'],
+  day:['Writes the main story and side quests','Writes dialogue for every character','Gives each character a clear personality','Plans big story moments with the designers'],
+  tools:['Google Docs','Twine','Story maps','Dialogue editors'],with:['Game designer','Concept artist','Localization specialist'],
   path:'Write a lot and read a lot, make short interactive stories in Twine, and study how stories are told in games you love.',
   fact:'Has named every plant in the office after a famous villain.',lines:['Every hero needs a weakness.','Plot twist incoming!','Writing chapter three.']},
+ {id:'ca',name:'Nour Hassan',role:'Concept artist',x:1512,y:322,game:'trend',
+  look:{skin:'#f1c27d',hair:'#6b3e26',hs:'curly',suit:'#6d597a',shirt:'#fff8e6',pants:'#6d597a',skirt:1,pocket:'#e56b6f',acc:'book'},
+  day:['Draws many quick sketches of new ideas','Designs the heroes, monsters and places','Paints mood pictures that show the feeling of a scene','Helps the team choose one clear style'],
+  tools:['Sketchbooks','Photoshop','Procreate','Mood boards'],with:['Game designer','2D / 3D artist','Narrative designer'],
+  path:'Draw from life every day, study shape, light and colour, and fill a portfolio with characters and places you invented.',
+  fact:'Once drew 40 different dragons before the team picked one.',lines:['Round shapes feel friendly.','Here are ten new monster ideas!','What if the castle floated?']},
+ {id:'ta',name:'Lucas Moreau',role:'Technical artist',x:1727,y:322,game:'catch',
+  look:{skin:'#ffdbac',hair:'#a0522d',hs:'short',suit:'#2b2d42',shirt:'#e0f2fe',pants:'#2b2d42',tie:'#7bd389',acc:'glasses'},
+  day:['Imports the artwork into the game engine','Builds shaders for water, light and glow','Makes the art run fast on phones','Writes small tools that save the artists time'],
+  tools:['Unity','Shader Graph','Python','Blender'],with:['2D / 3D artist','Game developer','Animator'],
+  path:'Learn both art and coding, practise in a game engine, and show projects where you made good-looking art run smoothly.',
+  fact:'Can explain a shader to an artist and a sketch to a programmer.',lines:['This texture is too big.','The water shader works!','Art and code, best friends.']},
  {id:'gd',name:'Hana Sato',role:'Game designer',x:212,y:492,game:'runner',
   look:{skin:'#e8b48f',hair:'#5a3a22',hs:'bob',suit:'#1b6f6a',shirt:'#fff8e6',pants:'#1b6f6a',skirt:1,pocket:'#ff8fab'},
-  day:['Writes design documents','Plans levels and challenges','Balances difficulty and rewards','Watches playtests and improves the game'],
-  tools:['Design documents','Spreadsheets','Paper prototypes','Unity'],with:['Gameplay developer','Narrative writer','QA tester'],
+  day:['Writes and updates the GDD','Decides how players win and lose','Balances difficulty and rewards','Watches playtests and improves the rules'],
+  tools:['Game Design Document','Spreadsheets','Paper prototypes','Unity'],with:['Level designer','Game developer','Narrative designer'],
   path:'Play many kinds of games and ask why they work, make small video games or board games, and write clear design documents about them.',
   fact:'Keeps a notebook of 300 game ideas. Seven of them are good.',lines:['What if the floor is lava?','Too easy. Add spikes.','Playtest time!']},
  {id:'qa',name:'Idris Bello',role:'QA tester',x:427,y:492,game:'glitch',
   look:{skin:'#7a4a2e',hair:'#1b1b1f',hs:'short',suit:'#5c6370',shirt:'#e0f2fe',pants:'#5c6370',acc:'badge'},
-  day:['Tests each new build of the game','Tries strange moves to break things','Writes clear, step-by-step bug reports','Checks that fixed bugs stay fixed'],
-  tools:['Jira','Test plans','Screen recording','A drawer of test phones'],with:['Gameplay developer','Producer','Game designer'],
+  day:['Tests each new version of the game','Tries strange moves to break things','Writes clear, step-by-step bug reports','Checks that fixed bugs stay fixed'],
+  tools:['Jira','Test plans','Screen recording','A drawer of test phones'],with:['Game developer','Level designer','Game designer'],
   path:'Be patient and curious, learn to write clear step-by-step bug reports, and join public game betas to practise testing.',
   fact:'Once walked into the same wall for an hour and found three bugs.',lines:['Found another one!','What if I jump here...','Bug report filed.']},
- {id:'pm',name:'Salma Rahman',role:'Producer',x:642,y:492,game:'catch',
-  look:{skin:'#f1c27d',hair:'#191919',hs:'long',suit:'#22223b',shirt:'#ffffff',pants:'#22223b',skirt:1,pocket:'#e63946',acc:'clipboard'},
-  day:['Runs the short daily team meeting','Plans tasks for the next sprint','Tracks the schedule and budget','Solves problems that block the team'],
-  tools:['Jira','Trello','Calendars','Spreadsheets'],with:['Studio director','Every team member'],
-  path:'Learn project management, practise organising group projects, and understand a little about every job in the studio.',
-  fact:'Has a sticky note reminding them to buy sticky notes.',lines:['Stand-up in five minutes!','That task is due Friday.','Who owns this ticket?']},
+ {id:'ld',name:'Omar Farouk',role:'Level designer',x:642,y:492,game:'path',
+  look:{skin:'#c68642',hair:'#1b1b1f',hs:'short',suit:'#3d5a80',shirt:'#ffffff',pants:'#3d5a80',tie:'#98c1d9',acc:'clipboard'},
+  day:['Sketches level maps on paper','Builds each level in the editor','Places the gaps, enemies, coins and secrets','Tests every level and adjusts the difficulty'],
+  tools:['Unity','Tiled','Paper sketches','Level editors'],with:['Game designer','2D / 3D artist','QA tester'],
+  path:'Build your own levels in games with level editors, study how great levels guide the player, and share your best maps as a portfolio.',
+  fact:'Has drawn more than 500 level maps on napkins.',lines:['A coin here, a spike there.','This gap is too wide!','Level 4 is ready to test.']},
  {id:'cm',name:'Rami Aziz',role:'Community manager',x:866,y:500,game:'typing',
   look:{skin:'#ffdbac',hair:'#c98b2e',hs:'slick',suit:'#8d99ae',shirt:'#ffffff',pants:'#5c6370',tie:'#00a6c8',acc:'phone'},
-  day:['Posts news and patch notes','Answers player messages','Collects feedback and bug reports','Hosts live streams and community events'],
-  tools:['Discord','Social media','Newsletters','Live streams'],with:['Marketing manager','Producer','QA tester'],
+  day:['Answers player messages','Collects player opinions and bug reports','Shares news and updates','Hosts live streams and community events'],
+  tools:['Discord','Social media','Newsletters','Live streams'],with:['Data analyst','Localization specialist','QA tester'],
   path:'Write clearly and kindly, help run an online community or club, and learn how each social media platform works.',
-  fact:'Reads every single player message, even the ones in all caps.',lines:['Players love the new trailer!','Patch notes are live.','Reading your feedback now.']},
- {id:'mk',name:'Farah Saleh',role:'Marketing manager',x:1085,y:492,game:'trend',
-  look:{skin:'#f3c9a8',hair:'#4a2c1a',hs:'long',suit:'#c0392b',shirt:'#ffffff',pants:'#c0392b',skirt:1,pocket:'#ffffff'},
-  day:['Plans trailers and screenshots','Writes the store page','Runs ads and social media campaigns','Reads the numbers to see what players like'],
-  tools:['Analytics','Store pages','Video editing','Social media'],with:['Community manager','Studio director','Pixel artist'],
-  path:'Study marketing or business, learn how game trailers and store pages work, and practise promoting small projects of your own.',
-  fact:'Can cut a one-minute trailer down to fifteen seconds in one coffee break.',lines:['The trailer goes live today!','Wishlists are going up!','Which screenshot looks best?']},
+  fact:'Reads every single player message, even the ones in all caps.',lines:['Players love the new update!','Reading your feedback now.','Live stream at five!']},
+ {id:'da',name:'Priya Nair',role:'Data analyst',x:1085,y:492,game:'dropoff',
+  look:{skin:'#a8714b',hair:'#1b1b1f',hs:'bun',suit:'#355070',shirt:'#ffffff',pants:'#355070',bow:'#e56b6f',acc:'glasses'},
+  day:['Checks how many people played today','Finds the levels where players stop','Makes clear charts for the team','Tests which of two ideas players like more'],
+  tools:['Spreadsheets','Analytics dashboards','SQL','Charts'],with:['Game designer','Level designer','Community manager'],
+  path:'Study maths and statistics, learn spreadsheets and SQL, and practise finding stories in real data, such as your own game scores.',
+  fact:'Knows the exact second most players finish level 1.',lines:['Level 3 is too hard. The numbers say so.','Players love the new map!','Let me make a chart.']},
  {id:'dir',name:'Adam Khalil',role:'Studio director',x:1350,y:496,game:'balance',
   look:{skin:'#d9a37c',hair:'#8f8f8f',hs:'slick',suit:'#151515',shirt:'#ffffff',pants:'#151515',tie:'#ffc233',pocket:'#ffc233'},
-  day:['Sets goals for the studio','Meets publishers and partners','Approves budgets and new hires','Plays every game before it launches'],
-  tools:['Business plans','Budgets','Pitch decks','Team meetings'],with:['Producer','Marketing manager','Every team lead'],
+  day:['Sets the goals for the studio','Plans the schedule and the budget','Hires new team members','Plays every game before it launches'],
+  tools:['Business plans','Budgets','Schedules','Team meetings'],with:['Game designer','Data analyst','Every team lead'],
   path:'Get experience in one game job first, then learn leadership, business and budgeting. Many directors started as designers, artists or developers.',
-  fact:'Still plays every build of every game the studio makes.',lines:['Big meeting at three.','I believe in this game.','Great work, everyone!']}
+  fact:'In a small studio, one person often does several of these jobs. Adam started as a tester!',lines:['Big meeting at three.','I believe in this game.','Great work, everyone!']},
+ {id:'lo',name:'Sofia Rossi',role:'Localization specialist',x:1665,y:494,game:'hello',
+  look:{skin:'#e8b48f',hair:'#3b2a20',hs:'long',suit:'#2a9d8f',shirt:'#ffffff',pants:'#264653',skirt:1,pocket:'#ffc233',acc:'badge'},
+  day:['Translates the menus, dialogue and tutorials','Checks that names and jokes make sense in each culture','Makes sure translated words fit on the buttons','Tests the game in every language'],
+  tools:['Translation tools','Glossaries','Spreadsheets','Game text files'],with:['Narrative designer','UI / UX designer','QA tester'],
+  path:'Learn at least two languages very well, practise translating games or apps you like, and study the cultures of the countries you translate for.',
+  fact:'Can say "game over" in fourteen languages.',lines:['Bonjour! Hola! Marhaba!','This word is too long for the button.','The Japanese version is ready!']}
 ];
-const SKILLS={anim:['Drawing','Timing','Acting out movement','Patience'],dev:['Logic','Maths','Problem solving','Teamwork'],art:['Drawing','Colour theory','Attention to detail','A strong style'],snd:['Careful listening','Music theory','Recording','Creativity'],ui:['Layout','Typography','Empathy for players','Clear thinking'],wr:['Storytelling','Writing dialogue','Imagination','Editing'],gd:['Creativity','Problem solving','Clear writing','Understanding players'],qa:['Patience','Attention to detail','Clear writing','Curiosity'],pm:['Organisation','Communication','Planning','Staying calm under pressure'],cm:['Friendly writing','Listening','Patience','Social media know-how'],mk:['Communication','Creativity','Reading data','Spotting trends'],dir:['Leadership','Decision making','Business sense','A clear vision']};
-const VOX={anim:['f',1.15],dev:['m',1],art:['f',1.25],snd:['m',.85],ui:['m',1.1],wr:['f',1],gd:['f',1.1],qa:['m',.95],pm:['f',.95],cm:['m',1.15],mk:['f',1.05],dir:['m',.8]};
-/* short, simple job descriptions */
-const ABOUT={anim:'I make the characters move. Every walk, jump and smile in the game is my work.',dev:'I write the code that makes the game work when you press a button.',art:'I draw the heroes, monsters and worlds out of tiny squares called pixels.',snd:'I make every sound you hear: footsteps, coins, explosions and music.',ui:'I design the menus, buttons and health bars you see on the screen.',wr:'I write the story and the words the characters say.',gd:'I invent the rules and the levels, and I make sure the game is fun.',qa:'I play the game again and again to find bugs before the players do.',pm:'I make the plan and help the team finish the game on time.',cm:'I talk with the players every day and share the studio news.',mk:'I help people find our game with trailers and ads.',dir:'I lead the whole studio and make the big decisions.'};
+const SKILLS={anim:['Drawing','Timing','Acting out movement','Patience'],dev:['Logic','Maths','Problem solving','Teamwork'],art:['Drawing','Colour theory','Attention to detail','A strong style'],snd:['Careful listening','Music theory','Recording','Creativity'],ui:['Layout','Empathy for players','Clear thinking','Typography'],wr:['Storytelling','Writing dialogue','Imagination','Editing'],ca:['Imagination','Fast sketching','Shape and colour','Openness to feedback'],ta:['Art skills','Coding basics','Problem solving','Clear communication'],gd:['Creativity','Problem solving','Clear writing','Understanding players'],qa:['Patience','Attention to detail','Clear writing','Curiosity'],ld:['Spatial thinking','Game design','Playtesting','Planning'],cm:['Friendly writing','Listening','Patience','Social media know-how'],da:['Maths','Logic','Curiosity','Explaining numbers simply'],dir:['Leadership','Decision making','Business sense','A clear vision'],lo:['Speaking several languages','Cultural knowledge','Writing','Attention to detail']};
+const VOX={anim:['f',1.15],dev:['m',1],art:['f',1.25],snd:['m',.85],ui:['m',1.1],wr:['f',1],ca:['f',1.2],ta:['m',1.05],gd:['f',1.1],qa:['m',.95],ld:['m',.9],cm:['m',1.15],da:['f',.95],dir:['m',.8],lo:['f',1.05]};
+/* formal, simple job descriptions */
+const ABOUT={
+ anim:'I bring the characters to life by making them move. I plan every run, jump and fall, so each movement looks smooth and natural.',
+ dev:'I write the code that makes everything in the game work and respond. When you press a button, my code decides what happens next.',
+ art:'I create the final artwork you see in the game: the characters, the ground and the backgrounds. I follow the concept art, so the whole game shares one style.',
+ snd:'I create the sound effects, such as jumps and coins, and I compose the music. Good sound helps players feel the action and understand what is happening.',
+ ui:'I design the buttons, the menus, the health bar and the score. My goal is to make the game easy to understand and comfortable to play.',
+ wr:'I write the story, the dialogue and the personality of every character. A good story gives players a reason to keep playing.',
+ ca:'I am the first person to draw how the game will look: the heroes, the monsters and the places. The other artists use my drawings as a guide before they begin.',
+ ta:'I am the bridge between the artists and the programmers. I make sure every piece of art works correctly and runs smoothly inside the game.',
+ gd:'I create the rules of the game: how you win, how you lose and how high the hero can jump. I write all of this in the Game Design Document, called the GDD.',
+ qa:'I play the game many times to find errors, which we call bugs. I report each bug clearly, so the developers can fix it before the game is released.',
+ ld:'I design the map of every level: where the gaps, the enemies and the coins go. I make each level fun to explore and a little more challenging than the last.',
+ cm:'I speak with our players every day and listen to their opinions. I share their feedback with the team, so we can keep improving the game.',
+ da:'I study the numbers to understand how people play our game. I find where players get stuck or stop playing, so the team can make it better.',
+ dir:'I lead the whole studio and manage the schedule and the budget. I make the big decisions and make sure everyone can do their best work.',
+ lo:'I translate the game into other languages and adapt it to the culture of each country. This way, players all over the world can enjoy it in their own language.'
+};
 /* job questions: [question, right answer, wrong, wrong, wrong]. Each card picks one at random,
    or asks which skill or tool the teammate just named, so you have to listen. */
 const QUIZ={
  anim:[['What does an animator do?','Makes characters move','Designs the menus','Writes the dialogue','Plans the budget'],['What makes a jump look bouncy?','Squash and stretch','A louder sound','A bigger menu','More levels']],
- dev:[['What does a gameplay developer write?','Code','Trailers','Dialogue','Music'],['Who finds the bugs I have to fix?','The QA tester','The marketing manager','The animator','The sound designer']],
- art:[['What tiny squares do I draw with?','Pixels','Keyframes','Fonts','Polygons'],['What is a colour palette?','The set of colours I use','A paint brush','A drawing table','A kind of pixel']],
- snd:[['What do I make for the game?','Sounds and music','Menus and buttons','Levels','Trailers'],['Which of these is part of my job?','Recording footsteps','Drawing tiles','Writing code','Answering players']],
- ui:[['What does UI stand for?','User interface','Unique image','Ultra items','Unity input'],['What do I design?','Menus, buttons and health bars','Monsters','Sound effects','The story']],
- wr:[['What do I write?','The story and dialogue','The code','The store page','Bug reports'],['What is dialogue?','The words characters say','A kind of music','A menu screen','A game engine']],
- gd:[['What does a game designer invent?','The rules and levels','The music','The code','The trailers'],['Why do I watch people playtest?','To make the game more fun','To draw new pixels','To record sounds','To sell more copies']],
- qa:[['What does QA stand for?','Quality assurance','Quick action','Question and answer','Quest adventure'],['What do I write when I find a bug?','A bug report','A song','A trailer','A story']],
- pm:[['What does a producer do?','Keeps the team on schedule','Draws the characters','Makes the music','Writes the code'],['What is a deadline?','The day work must be finished','A type of bug','A game level','A sound effect']],
- cm:[['Who do I talk with every day?','The players','Only the director','Robots','Nobody'],['What are patch notes?','A list of what changed in an update','A music track','A drawing','A bug']],
- mk:[['How do I help people find our game?','Trailers and ads','Fixing bugs','Drawing levels','Writing code'],['What does a game trailer show?','The best moments of the game','The source code','The budget','The bug list']],
- dir:[['What does a studio director lead?','The whole studio','Only the sound team','The coffee machine','Only the cat'],['Who helps me most with the schedule?','The producer','The pixel artist','The sound designer','The QA tester']]
+ dev:[['What does a game developer write?','Code','Music','Dialogue','Level maps'],['Who finds the bugs I have to fix?','The QA tester','The concept artist','The animator','The sound designer']],
+ art:[['What do I create?','The final art you see in the game','The rules of the game','The code','The translations'],['What guides my final drawings?','The concept art','The bug reports','The music','The budget']],
+ snd:[['What do I make for the game?','Sound effects and music','Menus and buttons','Levels','Translations'],['Which of these is part of my job?','Composing music','Drawing tiles','Writing code','Answering players']],
+ ui:[['What do UI and UX help with?','Making the game easy to use','Making the game louder','Making the story longer','Making the code faster'],['What do I design?','Buttons, menus and the health bar','Monsters','Sound effects','The story']],
+ wr:[['What do I write?','The story and dialogue','The code','The level maps','Bug reports'],['What is dialogue?','The words characters say','A kind of music','A menu screen','A game engine']],
+ ca:[['When does a concept artist draw?','Before the team builds the game','After the game is released','Only on weekends','Never, I write code'],['What do the other artists use my drawings for?','As a guide for the final art','As the game menu','As sound effects','As bug reports']],
+ ta:[['Why am I called a bridge?','I connect the artists and the programmers','I build real bridges','I design levels with bridges','I translate the game'],['What do I check in the game engine?','That the art works and runs smoothly','That the story is funny','That the music is loud','That players write reviews']],
+ gd:[['What is the GDD?','The Game Design Document','A game controller','A type of bug','A sound effect'],['What does a game designer decide?','How you win and how you lose','The colour of the office','The price of coffee','The voice actors']],
+ qa:[['What do we call errors in a game?','Bugs','Coins','Levels','Sprites'],['What do I write when I find a bug?','A bug report','A song','A story','A level map']],
+ ld:[['What does a level designer plan?','Where the gaps, enemies and coins go','The music for each level','The price of the game','The menu buttons'],['Why should each level be a little harder?','So players learn and stay challenged','So players quit','To save memory','To make the game shorter']],
+ cm:[['Who do I talk with every day?','The players','Only the director','Robots','Nobody'],['What do I do with player opinions?','Share them with the team','Delete them','Ignore them','Sell them']],
+ da:[['What do I study to understand players?','The numbers','The weather','The music','The pixels'],['Why do I look for where players stop?','To fix the hard parts','To delete those levels','To change the studio name','To make new music']],
+ dir:[['What does a studio director lead?','The whole studio','Only the sound team','The coffee machine','Only the cat'],['What do I manage for the studio?','The schedule and the budget','The sound effects','The translations','The level maps']],
+ lo:[['What does a localization specialist do?','Translates and adapts the game','Draws the monsters','Composes the music','Tests the speed'],['Why do I check the culture, not only the words?','So names and jokes make sense everywhere','To make the game longer','To change the rules','To find bugs in the code']]
 };
 function listenQ(n,kind){const mine=kind==='tool'?n.tools:n.skills,all=[...new Set(TEAM.flatMap(t=>kind==='tool'?t.tools:SKILLS[t.id]))].filter(x=>!mine.includes(x));
   return[kind==='tool'?'Which tool did I say I use?':'Which skill did I say my job needs?',pick(mine.slice(0,2)),...shuffle(all).slice(0,3)]}
@@ -455,9 +493,9 @@ const introTxt=n=>`Hi! I'm ${first(n)}, the ${n.role}. ${n.about} I need ${listT
 
 /* ---------- office objects ---------- */
 const OBJ=[
- {k:'desk',x:140,y:322,w:116,s:'anim'},{k:'desk',x:355,y:322,w:116,s:'dev'},{k:'desk',x:570,y:322,w:116,s:'art'},{k:'desk',x:785,y:322,w:116,s:'snd'},{k:'desk',x:1000,y:322,w:116,s:'ui'},{k:'desk',x:1215,y:322,w:116,s:'write'},
- {k:'wb',x:132,y:488,w:112},{k:'arcade',x:352,y:494,w:56},{k:'kanban',x:562,y:488,w:112},{k:'couch',x:768,y:516,w:132},{k:'easel',x:1010,y:490,w:96},{k:'exec',x:1240,y:500,w:150},
- {k:'plant',x:26,y:224,w:34},{k:'plant',x:1414,y:224,w:34},{k:'plant',x:26,y:548,w:34},{k:'plant',x:1414,y:548,w:34},
+ {k:'desk',x:140,y:322,w:116,s:'anim'},{k:'desk',x:355,y:322,w:116,s:'dev'},{k:'desk',x:570,y:322,w:116,s:'art'},{k:'desk',x:785,y:322,w:116,s:'snd'},{k:'desk',x:1000,y:322,w:116,s:'ui'},{k:'desk',x:1215,y:322,w:116,s:'write'},{k:'desk',x:1440,y:322,w:116,s:'concept'},{k:'desk',x:1655,y:322,w:116,s:'tech'},
+ {k:'wb',x:132,y:488,w:112},{k:'arcade',x:352,y:494,w:56},{k:'levelmap',x:562,y:488,w:112},{k:'couch',x:768,y:516,w:132},{k:'easel',x:1010,y:490,w:96},{k:'exec',x:1240,y:500,w:150},{k:'globe',x:1580,y:496,w:84},
+ {k:'plant',x:26,y:224,w:34},{k:'plant',x:1894,y:224,w:34},{k:'plant',x:26,y:548,w:34},{k:'plant',x:1894,y:548,w:34},{k:'plant',x:1800,y:224,w:34},
  {k:'coffee',x:300,y:218,w:76},{k:'cooler',x:960,y:220,w:34},{k:'shelf',x:1330,y:222,w:92}
 ];
 /* decorations unlocked with stars */
@@ -465,17 +503,17 @@ const DECOR=[
  {need:3,name:'Neon sign'},
  {need:6,name:'Aquarium',o:{k:'aquarium',x:470,y:224,w:64}},
  {need:9,name:'Beanbags',o:{k:'beanbags',x:1108,y:410,w:92}},
- {need:12,name:'Jukebox',o:{k:'jukebox',x:820,y:222,w:44}},
- {need:18,name:'Big screen TV',o:{k:'tv',x:652,y:224,w:84}},
- {need:27,name:'Golden statue of you',o:{k:'statue',x:580,y:404,w:40}},
- {need:36,name:'Legendary studio sign'}
+ {need:15,name:'Jukebox',o:{k:'jukebox',x:820,y:222,w:44}},
+ {need:22,name:'Big screen TV',o:{k:'tv',x:652,y:224,w:84}},
+ {need:33,name:'Golden statue of you',o:{k:'statue',x:580,y:404,w:40}},
+ {need:45,name:'Legendary studio sign'}
 ];
 let ACT=OBJ,toastT=0,toastTxt='';const toastQ=[];
 const toast=t=>{if(!toastQ.includes(t))toastQ.push(t)};
 /* daily challenge: one teammate a day, beat their 2-star score */
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const yKey=()=>{const d=new Date();d.setDate(d.getDate()-1);return dayKey(d)};
-function daily(){const k=dayKey(),n=Math.round(new Date(k+'T12:00:00').getTime()/864e5),npc=TEAM[(n*5%TEAM.length+TEAM.length)%TEAM.length];return{k,n:npc,target:GAMES[npc.game].th[1],done:S.daily.done===k}}
+function daily(){const k=dayKey(),n=Math.round(new Date(k+'T12:00:00').getTime()/864e5),npc=TEAM[(n*7%TEAM.length+TEAM.length)%TEAM.length];return{k,n:npc,target:GAMES[npc.game].th[1],done:S.daily.done===k}}
 const streak=()=>S.daily.done===dayKey()||S.daily.done===yKey()?S.daily.streak:0;
 function renderDaily(){
   const D=daily(),G=GAMES[D.n.game],s=streak();
@@ -486,11 +524,11 @@ function renderDaily(){
 /* trophies */
 const TRO=[
  {id:'first',ic:'★',name:'First star',d:'Win your first star in any mini game.',ok:()=>totStars()>=1},
- {id:'meet',ic:'♪',name:'Job expert',d:'Answer the job question of all 12 teammates.',ok:()=>TEAM.every(n=>S.met[n.id])},
+ {id:'meet',ic:'♪',name:'Job expert',d:'Answer the job question of all 15 teammates.',ok:()=>TEAM.every(n=>S.met[n.id])},
  {id:'perfect',ic:'✦',name:'Perfectionist',d:'Get 3 stars in one mini game.',ok:()=>TEAM.some(n=>starsFor(n.game,S.best[n.game]||0)===3)},
- {id:'half',ic:'◐',name:'Halfway there',d:'Collect 18 stars.',ok:()=>totStars()>=18},
+ {id:'half',ic:'◐',name:'Halfway there',d:'Collect 23 stars.',ok:()=>totStars()>=23},
  {id:'goal',ic:'✓',name:'Studio complete',d:'Win at least 1 star from every teammate.',ok:()=>goalCount()===TEAM.length},
- {id:'legend',ic:'♛',name:'Legend',d:'Collect all 36 stars.',ok:()=>totStars()>=TEAM.length*3},
+ {id:'legend',ic:'♛',name:'Legend',d:'Collect all 45 stars.',ok:()=>totStars()>=TEAM.length*3},
  {id:'name',ic:'✎',name:'Founder',d:'Give your studio a name at the top of the page.',ok:()=>!!S.name.trim()},
  {id:'cat',ic:'♥',name:'Cat friend',d:'Pet Pixel, the office cat, 10 times.',ok:()=>S.pets>=10},
  {id:'daily',ic:'☀',name:'Daily player',d:'Finish a daily challenge.',ok:()=>!!S.daily.done},
@@ -529,6 +567,14 @@ function screen(c,kind,x,y,w,h,t){
   if(kind==='wave'){c.fillStyle='#14213d';c.fillRect(x,y,w,h);for(let i=0;i<12;i++){const v=Math.abs(Math.sin(t*5+i*.9))*(h-10)*.8+2;c.fillStyle=i%2?'#ffd23f':'#ff5a3c';c.fillRect(x+3+i*4,y+h/2-v/2,2.5,v)}}
   if(kind==='ui'){c.fillStyle='#f1f5f9';c.fillRect(x,y,w,h);box(c,x+3,y+3,w-6,6,1,'#3a86ff');for(let i=0;i<3;i++)box(c,x+10,y+13+i*8,w-20,5,2,i===Math.floor(t*1.5)%3?'#ff5a3c':'#cbd5e1')}
   if(kind==='text'){c.fillStyle='#fffdf5';c.fillRect(x,y,w,h);c.fillStyle='#9aa0b2';for(let i=0;i<5;i++)c.fillRect(x+5,y+5+i*6,i===4?(t*12)%(w-10):w-10-(i*7%12),2)}
+  if(kind==='sketch'){c.fillStyle='#f5efe0';c.fillRect(x,y,w,h);const p=(t*.35)%1,cx0=x+w/2,cy0=y+h/2+2;c.strokeStyle='#57506a';c.lineWidth=1.4;c.lineCap='round';
+    c.beginPath();c.arc(cx0,cy0-6,9,Math.PI,Math.PI+TAU*Math.min(1,p*3));c.stroke();
+    if(p>.33){c.beginPath();c.moveTo(cx0-7,cy0-13);c.lineTo(cx0-11,cy0-21);c.lineTo(cx0-3,cy0-15);c.moveTo(cx0+7,cy0-13);c.lineTo(cx0+11,cy0-21);c.lineTo(cx0+3,cy0-15);c.stroke()}
+    if(p>.55){c.beginPath();c.ellipse(cx0,cy0+10,11,8,0,0,TAU);c.stroke();circ(c,cx0-3,cy0-7,1.2,'#57506a');circ(c,cx0+3,cy0-7,1.2,'#57506a')}
+    if(p>.75){c.fillStyle='rgba(229,107,111,.45)';c.beginPath();c.ellipse(cx0,cy0+10,9,6,0,0,TAU);c.fill()}c.lineCap='butt'}
+  if(kind==='node'){c.fillStyle='#1b1f2e';c.fillRect(x,y,w,h);const N=[[x+6,y+5,'#3a86ff'],[x+6,y+h-15,'#ffc233'],[x+w-24,y+h/2-5,'#7bd389']];
+    c.strokeStyle='#8be9fd';c.lineWidth=1.3;for(let i=0;i<2;i++){c.beginPath();c.moveTo(N[i][0]+18,N[i][1]+5);c.bezierCurveTo(x+w/2,N[i][1]+5,x+w/2,N[2][1]+5,N[2][0],N[2][1]+5);c.stroke()}
+    N.forEach(([nx,ny,col])=>{box(c,nx,ny,18,10,2,'#2b3048');box(c,nx,ny,18,3,1,col)});const p=(t*.8)%1;circ(c,x+6+18+(w-48)*p,y+5+5+(h/2-10)*p,1.6,'#fff')}
 }
 function monitor(c,mx,top,sw,sh,kind,t){
   box(c,mx-4,top-10,8,10,1,'#3d3f55');box(c,mx-14,top-3,28,3,1,'#3d3f55');
@@ -551,6 +597,8 @@ function drawObj(c,o,t){
     if(s==='art'){monitor(c,x-14,top,66,46,'art',t);box(c,x+26,top-3,28,4,2,'#2b2d42');circ(c,x+50,top-6,3,'#ff5a3c');circ(c,x+44,top-6,3,'#3a86ff')}
     if(s==='snd'){monitor(c,x-22,top,56,40,'wave',t);box(c,x-56,top-26,14,26,3,'#2b2d42');circ(c,x-49,top-16,4.5,'#555b75');circ(c,x-49,top-7,2.5,'#555b75');box(c,x+14,top-6,42,6,2,'#1d1a26');for(let i=0;i<6;i++)box(c,x+16+i*6.6,top-5,5.6,4,1,'#fff')}
     if(s==='ui'){monitor(c,x-14,top,66,46,'ui',t);box(c,x+24,top-5,22,6,2,'#2b2d42');box(c,x+26,top-4,18,4,1,'#e0f2fe');box(c,x-50,top-4,12,4,2,'#3d3f55')}
+    if(s==='concept'){monitor(c,x-14,top,60,44,'sketch',t);box(c,x+22,top-5,30,5,1,'#e56b6f');box(c,x+24,top-9,26,4,1,'#fff8e6');c.strokeStyle='#ffc233';c.lineWidth=2.5;c.beginPath();c.moveTo(x-54,top-3);c.lineTo(x-38,top-10);c.stroke();circ(c,x-37,top-10.5,1.3,'#1d1a26')}
+    if(s==='tech'){monitor(c,x-30,top,50,38,'node',t);monitor(c,x+24,top,50,38,'art',t+.3);box(c,x-24,top-4,40,4,2,'#3d3f55')}
     if(s==='write'){monitor(c,x-14,top,60,42,'text',t);['#8c2f39','#2a9d8f','#ffc233'].forEach((col,i)=>box(c,x+22-i,top-6-i*5,30-i*3,5,1,col));box(c,x-54,top-3,18,3,1,'#fff8e6')}
     box(c,l+w-14,top-10,9,10,2,'#fff8e6');c.strokeStyle='#fff8e6';c.lineWidth=1.5;c.beginPath();c.arc(l+w-4,top-5,3,-1.4,1.4);c.stroke();
   }
@@ -572,18 +620,31 @@ function drawObj(c,o,t){
     box(c,x-26,y-62,52,13,3,'#2b2d42');c.strokeStyle='#999';c.lineWidth=2;c.beginPath();c.moveTo(x-12,y-56);c.lineTo(x-12,y-64);c.stroke();circ(c,x-12,y-65,3.5,'#e63946');circ(c,x+4,y-56,3,'#ffd23f');circ(c,x+13,y-56,3,'#3a86ff');
     box(c,x-7,y-38,12,15,2,'#2b2d42');box(c,x-2,y-34,2,7,1,'#ffd23f');
   }
-  if(o.k==='kanban'){
+  if(o.k==='levelmap'){
     shadow(c,x,y,52,5);stand(c,x,y,'#6b5040');
-    box(c,x-58,y-118,116,74,5,'#7a4a2e');box(c,x-54,y-114,108,66,3,'#d4a373');
-    c.font='800 10px Nunito,sans-serif';c.textAlign='center';
-    ['To do','Doing','Done'].forEach((h,i)=>{const cx0=x-36+i*36;c.fillStyle='#3d2616';c.fillText(h,cx0,y-103);for(let j=0;j<3-i%2;j++)box(c,cx0-12+(j%2)*3,y-96+j*15,24,12,1,['#ffe66d','#ff8fab','#8ecae6'][(i+j)%3])});
+    box(c,x-58,y-118,116,74,5,'#3d5a80');box(c,x-54,y-114,108,66,3,'#bde0fe');
+    c.fillStyle='#1d1a26';c.font='800 10px Nunito,sans-serif';c.textAlign='left';c.fillText('World 1-4',x-50,y-102);
+    [[-54,30],[-18,22],[14,18],[36,18]].forEach(([gx,gw],i)=>{box(c,x+gx,y-62+(i===2?-12:0),gw,(i===2?26:14),1,'#7bd389');box(c,x+gx,y-62+(i===2?-12:0),gw,3,1,'#2a9d8f')});
+    poly(c,[[x-18,y-66],[x-14,y-74],[x-10,y-66]],'#e63946');
+    [[x-44,y-76],[x-4,y-80],[x+24,y-92]].forEach(([cx0,cy0])=>circ(c,cx0,cy0,3,'#ffc233'));
+    box(c,x+46,y-96,2,30,1,'#1d1a26');poly(c,[[x+48,y-96],[x+54,y-92],[x+48,y-88]],'#ff5a3c');
+    c.strokeStyle='#ff5a3c';c.setLineDash([2,3]);c.lineWidth=1.5;c.beginPath();c.moveTo(x-46,y-66);c.quadraticCurveTo(x-34,y-94,x-16,y-80);c.quadraticCurveTo(x+2,y-98,x+20,y-80);c.stroke();c.setLineDash([]);
+  }
+  if(o.k==='globe'){
+    shadow(c,x,y,40,5);box(c,x-36,y-40,72,8,3,'#7a4b2a');box(c,x-30,y-33,6,33,2,'#5c3a21');box(c,x+24,y-33,6,33,2,'#5c3a21');
+    box(c,x-14,y-44,18,5,2,'#8a5a3a');box(c,x-6.5,y-58,3,14,1,'#8a5a3a');
+    c.save();c.beginPath();c.arc(x-5,y-72,16,0,TAU);c.fillStyle='#3a86ff';c.fill();c.clip();const sp=(t*14)%64;
+    for(const[ox,oy,rx,ry]of[[0,-6,9,6],[22,4,7,9],[40,-3,10,5],[56,6,6,7]]){const px=x-5-32+((ox+sp)%64);ell(c,px,y-72+oy,rx,ry,'#7bd389');ell(c,px-64,y-72+oy,rx,ry,'#7bd389')}c.restore();
+    c.strokeStyle='#ffc233';c.lineWidth=2;c.beginPath();c.arc(x-5,y-72,19,Math.PI*.6,Math.PI*1.9);c.stroke();
+    const flag=(fx,cols)=>{box(c,fx,y-66,1.5,24,1,'#5c3a21');cols.forEach((col,i)=>{c.fillStyle=col;c.fillRect(fx+1.5+i*4,y-66,4,9)})};
+    flag(x+16,['#0055a4','#fff','#ef4135']);flag(x+29,['#009246','#fff','#ce2b37']);
   }
   if(o.k==='easel'){
     shadow(c,x,y,40,5);c.strokeStyle='#8a5a3a';c.lineWidth=4;c.beginPath();c.moveTo(x-32,y);c.lineTo(x-6,y-118);c.moveTo(x+32,y);c.lineTo(x+6,y-118);c.moveTo(x,y-100);c.lineTo(x+6,y-4);c.stroke();
     box(c,x-50,y-120,100,72,4,'#ffffff');rr(c,x-50,y-120,100,72,4);c.strokeStyle='#c8c8d4';c.lineWidth=2;c.stroke();
     [14,22,30,44].forEach((h,i)=>box(c,x-38+i*18,y-56-h,12,h,2,['#7cc6fe','#3a86ff','#ff8fab','#ff5a3c'][i]));
     c.strokeStyle='#1d1a26';c.lineWidth=2;c.beginPath();c.moveTo(x-38,y-74);c.lineTo(x-4,y-88);c.lineTo(x+30,y-108);c.stroke();poly(c,[[x+34,y-111],[x+24,y-110],[x+31,y-102]],'#1d1a26');
-    c.fillStyle='#1d1a26';c.font='800 10px Nunito,sans-serif';c.textAlign='left';c.fillText('Launch',x-44,y-108);
+    c.fillStyle='#1d1a26';c.font='800 10px Nunito,sans-serif';c.textAlign='left';c.fillText('Players',x-44,y-108);
     box(c,x-48,y-50,96,5,2,'#8a5a3a');
   }
   if(o.k==='exec'){
@@ -673,7 +734,9 @@ function drawBG(c){
   const wg=c.createLinearGradient(0,0,0,190);wg.addColorStop(0,'#f08f6f');wg.addColorStop(1,'#f7b391');c.fillStyle=wg;c.fillRect(0,0,W,192);
   c.fillStyle='#5b3a4a';c.fillRect(0,0,W,10);
   c.fillStyle='#e8896a';c.fillRect(0,162,W,22);c.fillStyle='#c96f52';c.fillRect(0,160,W,3);
-  win(c,40,36,200,110,11);win(c,362,36,186,110,29);win(c,994,36,200,110,47);
+  win(c,40,36,200,110,11);win(c,362,36,186,110,29);win(c,994,36,200,110,47);win(c,1470,36,190,110,63);
+  // world map poster
+  box(c,1716,38,170,100,5,'#fff4e0');box(c,1723,45,156,86,3,'#8ecae6');[[1752,72,18,12],[1784,98,9,16],[1822,70,22,13],[1846,104,10,8],[1800,64,8,6]].forEach(([mx,my,rx,ry])=>ell(c,mx,my,rx,ry,'#7bd389'));[[1752,70],[1824,68],[1786,96]].forEach(([px,py])=>{circ(c,px,py,3.5,'#e63946');box(c,px-.75,py,1.5,6,1,'#e63946')});c.fillStyle='#1d1a26';c.font='800 11px Nunito,sans-serif';c.textAlign='center';c.fillText('Our players',1801,126);
   // sign
   const sx=576;box(c,sx,24,288,88,16,'#1d1a26');rr(c,sx+6,30,276,76,12);c.strokeStyle='#ffd23f';c.lineWidth=2;c.stroke();
   box(c,sx+18,41,56,56,13,'#16a34a');c.fillStyle='#fff';c.font='800 23px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(initials(),sx+46,70);
@@ -692,15 +755,16 @@ function drawBG(c){
   circ(c,hx+118,121,7,'#7bd389');circ(c,hx+115,119,1.4,'#1d1a26');circ(c,hx+121,119,1.4,'#1d1a26');box(c,hx+138,112,26,16,2,'#2b2d42');box(c,hx+141,115,20,10,1,'#7cc6fe');
   // floor
   for(let r=0,y=190;y<H;r++,y+=26){c.fillStyle=r%2?'#cf9157':'#d9a066';c.fillRect(0,y,W,26);c.fillStyle='rgba(90,50,20,.22)';c.fillRect(0,y,W,1.5);for(let x=(r%3)*70;x<W;x+=210)c.fillRect(x,y,1.5,26)}
-  c.fillStyle='rgba(255,238,190,.18)';[[40,240],[362,548],[994,1194]].forEach(([a,b])=>{c.beginPath();c.moveTo(a,190);c.lineTo(b,190);c.lineTo(b+100,420);c.lineTo(a+80,420);c.fill()});
+  c.fillStyle='rgba(255,238,190,.18)';[[40,240],[362,548],[994,1194],[1470,1660]].forEach(([a,b])=>{c.beginPath();c.moveTo(a,190);c.lineTo(b,190);c.lineTo(b+100,420);c.lineTo(a+80,420);c.fill()});
   const sg=c.createLinearGradient(0,184,0,214);sg.addColorStop(0,'rgba(60,25,20,.28)');sg.addColorStop(1,'rgba(60,25,20,0)');c.fillStyle=sg;c.fillRect(0,184,W,30);
   c.fillStyle='#5b3a4a';c.fillRect(0,182,W,9);
   // rugs
   box(c,290,446,380,100,16,'#264b7a');rr(c,300,456,360,80,10);c.strokeStyle='#ffd23f';c.lineWidth=3;c.stroke();
   for(let i=0;i<9;i++){const px=336+i*36;c.fillStyle=i%2?'#ff5a3c':'#7cc6fe';c.beginPath();c.moveTo(px,512);c.lineTo(px+9,524);c.lineTo(px,536);c.lineTo(px-9,524);c.fill()}
   box(c,1150,452,276,96,48,'#8c2f39');rr(c,1162,462,252,76,38);c.strokeStyle='#ffc233';c.lineWidth=3;c.stroke();
+  box(c,1528,454,280,92,46,'#2a9d8f');rr(c,1540,464,256,72,36);c.strokeStyle='#fff8e6';c.lineWidth=3;c.stroke();
 }
-function renderBG(){const b=bg.getContext('2d');b.setTransform(KK,0,0,KK,0,0);b.clearRect(0,0,W,H);drawBG(b)}
+function renderBG(){const b=bg.getContext('2d');b.letterSpacing='0.5px';b.setTransform(KK,0,0,KK,0,0);b.clearRect(0,0,W,H);drawBG(b)}
 function resize(){
   const st=cv.parentElement,cw=st.clientWidth;if(!cw)return;
   const dpr=Math.min(2,window.devicePixelRatio||1),vw=Math.round(clamp(Math.max(cw<640?520:960,cw*H/(innerHeight*.8)),520,1200)),key=[cw,vw,dpr].join();
@@ -803,7 +867,7 @@ function clock(c){
   c.strokeStyle='#1d1a26';c.lineCap='round';c.lineWidth=2.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.sin(h*TAU/12)*8,y-Math.cos(h*TAU/12)*8);c.stroke();
   c.lineWidth=1.6;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.sin(m*TAU/60)*13,y-Math.cos(m*TAU/60)*13);c.stroke();c.lineCap='butt';circ(c,x,y,2,'#ff5a3c');
 }
-function drawWorld(){
+function drawWorld(){cx.letterSpacing='0.5px';
   const c=cx;c.setTransform(1,0,0,1,0,0);c.drawImage(bg,cam*KK,0,VW*KK,H*KK,0,0,cv.width,cv.height);c.setTransform(KK,0,0,KK,-cam*KK,0);
   const nb=nearN;
   clock(c);
@@ -925,7 +989,7 @@ function muBtn(){$('mu').textContent=S.music?'Music on':'Music off';$('mu').setA
 $('mu').onclick=()=>{unlock();S.music=!S.music;save();muBtn();checkTro()};
 function closeWin(){if($('win').classList.contains('on')){$('win').classList.remove('on');stopVoice()}}
 $('wOk').onclick=closeWin;
-function showWin(){$('win').classList.add('on');confT=7;const d=TEAM.find(n=>n.id==='dir');portrait($('wPic'),d,120,98,1.2,true);say(d,'Congratulations, boss! You won a star from every member of the team. Our studio is ready to launch its first game. Keep playing to collect all thirty six stars!');[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.18,'triangle',.07),k*130))}
+function showWin(){$('win').classList.add('on');confT=7;const d=TEAM.find(n=>n.id==='dir');portrait($('wPic'),d,120,98,1.2,true);say(d,'Congratulations, boss! You won a star from every member of the team. Our studio is ready to launch its first game. Keep playing to collect all forty five stars!');[523,659,784,1047].forEach((f,k)=>setTimeout(()=>beep(f,.18,'triangle',.07),k*130))}
 $('cClose').onclick=()=>{if(performance.now()-cardAt>350)closeCard()};
 $('card').addEventListener('pointerdown',e=>{if(e.target.id==='card')closeCard()});
 $('cPlay').onclick=()=>{if(performance.now()-cardAt<350||$('cPlay').disabled)return;const n=cardN;closeCard();openGame(n)};
@@ -933,7 +997,7 @@ $('cName').addEventListener('input',e=>{if(!cardN)return;const v=e.target.value.
 $('cName').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 
 /* ---------- mini games ---------- */
-const gc=$('gc'),gx=gc.getContext('2d');
+const gc=$('gc'),gx=gc.getContext('2d');gx.letterSpacing='0.5px';
 const TONES=[262,330,392,523],PADC=['#ff5a3c','#3a86ff','#ffc233','#2a9d8f'];
 const REPLIES=[['When does the update come out?','next friday'],['I found a bug in level 3!','thanks for the report'],['Can we get a dark mode?','added to the wishlist'],['Love the new trailer!','thank you so much'],['Will there be a demo?','demo drops soon'],['My save file is gone','check your cloud saves'],['Is it coming to console?','pc first then console'],['The boss is way too hard','try the new dodge roll'],['Who made the music?','our sound designer'],['Any new characters?','stay tuned'],['Can I join the beta?','sign ups are open'],['gg devs','gg everyone'],['The pixel art is gorgeous','our artist says thanks'],['Is there co-op?','two players on one screen']];
 const STORIES=[
@@ -963,6 +1027,20 @@ function shape(c,s,x,y,r,col){
   if(s===3){c.moveTo(x,y-r*.85);c.lineTo(x+r*.9,y+r*.7);c.lineTo(x-r*.9,y+r*.7);c.closePath();c.fill()}
 }
 const SHN=['hearts','stars','circles','triangles'];
+const LANGS=[{g:'Bonjour!',lang:'French',land:'France',f:'fr'},{g:'Hola!',lang:'Spanish',land:'Spain',f:'es'},{g:'Hallo!',lang:'German',land:'Germany',f:'de'},{g:'Ciao!',lang:'Italian',land:'Italy',f:'it'},{g:'Konnichiwa!',lang:'Japanese',land:'Japan',f:'jp'},{g:'Marhaba!',lang:'Arabic',land:'Egypt',f:'eg'},{g:'Olá!',lang:'Portuguese',land:'Brazil',f:'br'},{g:'Ni hao!',lang:'Chinese',land:'China',f:'cn'}];
+function flagDraw(c,f,x,y,w,h){
+  c.save();rr(c,x,y,w,h,3);c.clip();
+  const V=cols=>cols.forEach((col,i)=>{c.fillStyle=col;c.fillRect(x+i*w/3,y,w/3+.5,h)}),Hz=(cols,fr)=>{let yy=y;cols.forEach((col,i)=>{const hh=h*fr[i];c.fillStyle=col;c.fillRect(x,yy,w,hh+.5);yy+=hh})};
+  if(f==='fr')V(['#0055a4','#ffffff','#ef4135']);
+  if(f==='it')V(['#009246','#ffffff','#ce2b37']);
+  if(f==='de')Hz(['#000000','#dd0000','#ffce00'],[1/3,1/3,1/3]);
+  if(f==='es')Hz(['#aa151b','#f1bf00','#aa151b'],[.25,.5,.25]);
+  if(f==='eg'){Hz(['#ce1126','#ffffff','#000000'],[1/3,1/3,1/3]);circ(c,x+w/2,y+h/2,h*.12,'#c09300')}
+  if(f==='jp'){c.fillStyle='#ffffff';c.fillRect(x,y,w,h);circ(c,x+w/2,y+h/2,h*.3,'#bc002d')}
+  if(f==='br'){c.fillStyle='#009c3b';c.fillRect(x,y,w,h);poly(c,[[x+w/2,y+h*.1],[x+w*.92,y+h/2],[x+w/2,y+h*.9],[x+w*.08,y+h/2]],'#ffdf00');circ(c,x+w/2,y+h/2,h*.22,'#002776')}
+  if(f==='cn'){c.fillStyle='#de2910';c.fillRect(x,y,w,h);star(c,x+w*.2,y+h*.32,h*.2,'#ffde00')}
+  c.restore();
+}
 
 const GAMES={
  keyframe:{title:'Keyframe timing',unit:'points',dur:30,th:[18,36,54],how:'A playhead sweeps across the timeline. Tap, click or press Space right as it crosses each keyframe. Perfect hits score 3, good hits 1.',
@@ -1037,18 +1115,18 @@ const GAMES={
   draw(g,c){c.fillStyle='#22313f';c.fillRect(0,0,GW,GH);const n=g.gr.n,cs=256/n,ox=112+(g.sh?Math.sin(g.t*80)*4:0);box(c,ox-6,44,268,268,10,'#2f4558');
    for(let k=0;k<n*n;k++){const i=k%n,j=Math.floor(k/n),L=k===g.gr.odd?55+g.gr.d*.6:55;blob(c,ox+i*cs+cs/2,50+j*cs+cs/2+cs*.08,cs*.34,`hsl(${g.gr.h},70%,${L}%)`)}
    c.fillStyle='#fff1c9';c.font='700 13px Nunito,sans-serif';c.textAlign='left';c.fillText('Level '+(g.lv+1),16,300)}},
- catch:{title:'Deadline catch',unit:'tasks',dur:30,th:[15,30,45],how:'Tasks are falling! Drag the sprint tray with your finger or mouse, or use the arrow keys. Catch tasks (+1) and gold stars (+3), but dodge the red scope creep (-2).',
+ catch:{title:'Asset pipeline',unit:'assets',dur:30,th:[15,30,45],how:'Art files are falling into the game engine! Drag the import tray with your finger or mouse, or use the arrow keys. Catch the good art files (+1) and gold stars (+3), but dodge the broken red files (-2).',
   init(g){g.bx=240;g.it=[];g.sp=.3;g.kl=0;g.kr=0},
-  update(g,dt){g.bx=clamp(g.bx+(g.kr-g.kl)*380*dt,46,434);g.sp-=dt;if(g.sp<=0){const r=Math.random();g.it.push({x:rand(30,450),y:20,v:rand(80,130)+g.t*3,k:r<.2?'creep':r<.27?'star':'task',lab:pick(['Art','Code','Audio','QA','Level','UI']),c:pick(['#ffe66d','#ff8fab','#8ecae6','#b5e48c'])});g.sp=Math.max(.32,.75-g.t*.012)}
-   for(const o of g.it){o.y+=o.v*dt;if(!o.gone&&o.y>272&&o.y<300&&Math.abs(o.x-g.bx)<48){o.gone=1;if(o.k==='creep'){g.score=Math.max(0,g.score-2);fx(g,o.x,260,'Scope creep! -2','#ff5a3c');beep(130,.2,'sawtooth',.06)}else{const v=o.k==='star'?3:1;g.score+=v;fx(g,o.x,260,'+'+v,'#7bd389');beep(o.k==='star'?988:620,.07,'triangle',.06)}}if(o.y>GH+30)o.gone=1}g.it=g.it.filter(o=>!o.gone)},
+  update(g,dt){g.bx=clamp(g.bx+(g.kr-g.kl)*380*dt,46,434);g.sp-=dt;if(g.sp<=0){const r=Math.random();g.it.push({x:rand(30,450),y:20,v:rand(80,130)+g.t*3,k:r<.2?'creep':r<.27?'star':'task',lab:pick(['Sprite','Model','Texture','Icon','Shader','Anim']),c:pick(['#ffe66d','#ff8fab','#8ecae6','#b5e48c'])});g.sp=Math.max(.32,.75-g.t*.012)}
+   for(const o of g.it){o.y+=o.v*dt;if(!o.gone&&o.y>272&&o.y<300&&Math.abs(o.x-g.bx)<48){o.gone=1;if(o.k==='creep'){g.score=Math.max(0,g.score-2);fx(g,o.x,260,'Broken file! -2','#ff5a3c');beep(130,.2,'sawtooth',.06)}else{const v=o.k==='star'?3:1;g.score+=v;fx(g,o.x,260,'+'+v,'#7bd389');beep(o.k==='star'?988:620,.07,'triangle',.06)}}if(o.y>GH+30)o.gone=1}g.it=g.it.filter(o=>!o.gone)},
   key(g,e){if(e.code==='ArrowLeft'||e.code==='KeyA')g.kl=1;if(e.code==='ArrowRight'||e.code==='KeyD')g.kr=1},
   keyup(g,e){if(e.code==='ArrowLeft'||e.code==='KeyA')g.kl=0;if(e.code==='ArrowRight'||e.code==='KeyD')g.kr=0},
   move(g,x){g.bx=clamp(x,46,434)},down(g,x){g.bx=clamp(x,46,434)},
-  draw(g,c){c.fillStyle='#ffe8d6';c.fillRect(0,0,GW,GH);c.fillStyle='#f4cfb4';for(let i=0;i<5;i++)c.fillRect(20+i*96,40,70,90);c.fillStyle='#e8b796';c.font='800 12px Nunito,sans-serif';c.textAlign='center';['Mon','Tue','Wed','Thu','Fri'].forEach((d,i)=>c.fillText(d,55+i*96,60));
+  draw(g,c){c.fillStyle='#1b1f2e';c.fillRect(0,0,GW,GH);c.fillStyle='#262b40';for(let x=0;x<GW;x+=24)c.fillRect(x,0,1,GH);for(let y=0;y<GH;y+=24)c.fillRect(0,y,GW,1);
    for(const o of g.it){if(o.k==='task'){c.save();c.translate(o.x,o.y);c.rotate(Math.sin(o.y*.05)*.15);box(c,-22,-15,44,30,3,o.c);c.fillStyle='#1d1a26';c.font='800 12px Nunito,sans-serif';c.textAlign='center';c.fillText(o.lab,0,4);c.restore()}
     else if(o.k==='star')star(c,o.x,o.y,14,'#ffc233','#e0a526');
     else{c.fillStyle='#e63946';c.beginPath();for(let i=0;i<16;i++){const a=i*TAU/16,r=i%2?11:16;c.lineTo(o.x+Math.cos(a+o.y*.05)*r,o.y+Math.sin(a+o.y*.05)*r)}c.fill();c.fillStyle='#fff';c.fillRect(o.x-7,o.y-4,5,4);c.fillRect(o.x+2,o.y-4,5,4)}}
-   box(c,g.bx-48,284,96,18,6,'#2b2d42');box(c,g.bx-44,280,88,6,3,'#555b75');c.fillStyle='#fff1c9';c.font='800 11px Nunito,sans-serif';c.textAlign='center';c.fillText('SPRINT',g.bx,297)}},
+   box(c,g.bx-48,284,96,18,6,'#2b2d42');box(c,g.bx-44,280,88,6,3,'#555b75');c.fillStyle='#fff1c9';c.font='800 11px Nunito,sans-serif';c.textAlign='center';c.fillText('ENGINE',g.bx,297)}},
  typing:{title:'Fast replies',unit:'replies',dur:30,th:[4,7,10],how:'Players are messaging the studio! Type the reply shown in the blue bubble into the box under the game, as fast as you can. Capital letters do not matter.',
   init(g){g.q=pick(REPLIES);g.prev=[];$('typ').value=''},
   input(g){const v=$('typ').value.toLowerCase().replace(/\s+/g,' ').trimStart();if(v.trim()===g.q[1]){g.score++;fx(g,330,130,'Sent!','#7bd389');beep(784,.08,'triangle',.06);g.prev.unshift(g.q);g.prev.length=Math.min(g.prev.length,2);let q;do q=pick(REPLIES);while(q===g.q);g.q=q;$('typ').value=''}else if(!g.q[1].startsWith(v))beep(200,.04,'square',.03)},
@@ -1090,18 +1168,73 @@ const GAMES={
     c.fillStyle='#1d1a26';c.font='800 19px Nunito,sans-serif';c.textAlign='left';wrap(c,g.s[g.ord[p]],x+14,y+40,d>=0?150:184,24);
     if(d>=0){circ(c,x+186,y+26,15,'#2a9d8f');c.fillStyle='#fff';c.font='800 15px Nunito,sans-serif';c.textAlign='center';c.fillText(d+1,x+186,y+31)}}
    c.fillStyle='#57506a';c.font='700 13px Nunito,sans-serif';c.textAlign='center';c.fillText('Tap from the beginning to the end · next: part '+Math.min(4,g.n+1),240,308)}},
- trend:{title:'Trend tap',unit:'likes',dur:30,th:[12,22,32],how:'Posts pop up on the screens. Tap only the posts that match the trend shown at the top. Wrong taps lose a like. Watch out: the trend changes every few seconds!',
+ trend:{title:'Shape language',unit:'sketches',dur:30,th:[12,22,32],how:'The art director wants a style made of one kind of shape. Sketches pop up on the boards: tap only the ones that match the style shown at the top. Wrong taps lose a point. Watch out: the style changes every few seconds!',
   init(g){g.cells=Array(9).fill(null);g.sp=.4;g.tr=Math.floor(Math.random()*4);g.tt=7},
-  update(g,dt){g.tt-=dt;if(g.tt<=0){g.tr=(g.tr+1+Math.floor(Math.random()*3))%4;g.tt=7;fx(g,240,80,'New trend: '+SHN[g.tr]+'!','#ffd23f');beep(700,.1,'triangle',.06)}
+  update(g,dt){g.tt-=dt;if(g.tt<=0){g.tr=(g.tr+1+Math.floor(Math.random()*3))%4;g.tt=7;fx(g,240,80,'New style: '+SHN[g.tr]+'!','#ffd23f');beep(700,.1,'triangle',.06)}
    g.sp-=dt;if(g.sp<=0){const e=[0,1,2,3,4,5,6,7,8].filter(i=>!g.cells[i]);if(e.length){const s=Math.random()<.45?g.tr:Math.floor(Math.random()*4);g.cells[pick(e)]={s,l:Math.max(.8,1.5-g.t*.02),c:pick(['#ff5a3c','#3a86ff','#ffc233','#2a9d8f','#ff8fab','#8e44ad'])}}g.sp=Math.max(.3,.65-g.t*.01)}
    g.cells=g.cells.map(o=>{if(!o)return o;o.l-=dt;return o.l>0?o:null})},
   cell(x,y){const i=Math.floor((x-94)/100),j=Math.floor((y-48)/86);return i>=0&&i<3&&j>=0&&j<3&&(x-94)%100<92&&(y-48)%86<80?j*3+i:-1},
   down(g,x,y){const i=this.cell(x,y);if(i<0||!g.cells[i])return;const o=g.cells[i],[cx0,cy0]=[94+(i%3)*100+46,48+Math.floor(i/3)*86+40];g.cells[i]=null;
-   if(o.s===g.tr){g.score++;fx(g,cx0,cy0,'+1 like','#7bd389');beep(820,.06,'triangle',.06)}else{g.score=Math.max(0,g.score-1);fx(g,cx0,cy0,'-1','#ff5a3c');beep(150,.12,'sawtooth',.05)}},
+   if(o.s===g.tr){g.score++;fx(g,cx0,cy0,'+1','#7bd389');beep(820,.06,'triangle',.06)}else{g.score=Math.max(0,g.score-1);fx(g,cx0,cy0,'-1','#ff5a3c');beep(150,.12,'sawtooth',.05)}},
   draw(g,c){c.fillStyle='#2b1f3a';c.fillRect(0,0,GW,GH);
-   box(c,168,8,144,32,10,'#fff8e6');c.fillStyle='#1d1a26';c.font='800 14px Nunito,sans-serif';c.textAlign='left';c.fillText('Trend:',180,29);shape(c,g.tr,262,24,12,'#ff5a3c');c.fillStyle='#1d1a26';c.font='800 12px Nunito,sans-serif';c.fillText(Math.ceil(g.tt)+'s',282,29);
+   box(c,168,8,144,32,10,'#fff8e6');c.fillStyle='#1d1a26';c.font='800 14px Nunito,sans-serif';c.textAlign='left';c.fillText('Style:',180,29);shape(c,g.tr,262,24,12,'#ff5a3c');c.fillStyle='#1d1a26';c.font='800 12px Nunito,sans-serif';c.fillText(Math.ceil(g.tt)+'s',282,29);
    for(let i=0;i<9;i++){const x=94+(i%3)*100,y=48+Math.floor(i/3)*86,o=g.cells[i];box(c,x,y,92,80,12,'#1d1a26');box(c,x+5,y+5,82,70,8,o?'#fff8e6':'#3a2e4c');
     if(o){shape(c,o.s,x+46,y+36,20,o.c);box(c,x+12,y+64,68*Math.min(1,o.l),4,2,'#cbd5e1')}}}},
+ path:{title:'Level builder',unit:'levels',dur:45,th:[4,8,12],how:'Build a path of blocks so the hero can walk to the flag. Tap the empty squares to place a block, and tap again to remove it. Spikes cannot be built on. Use the fewest blocks possible for a bonus point! Keys: arrows and Space.',
+  C:8,R:5,S:46,ox:56,oy:62,
+  nb(i){const C=this.C,r=Math.floor(i/C),c=i%C,o=[];if(c>0)o.push(i-1);if(c<C-1)o.push(i+1);if(r>0)o.push(i-C);if(r<this.R-1)o.push(i+C);return o},
+  bfs(a,b,ok){const d=new Map([[a,0]]),q=[a];while(q.length){const i=q.shift();if(i===b)return d.get(i);for(const j of this.nb(i))if(!d.has(j)&&(j===b||ok(j))){d.set(j,d.get(i)+1);q.push(j)}}return -1},
+  init(g){g.n=0;this.lvl(g)},
+  lvl(g){const C=this.C,R=this.R;for(let tries=0;tries<200;tries++){const sr=Math.floor(Math.random()*R),gr=Math.floor(Math.random()*R),rk=new Set(),nR=Math.min(15,6+g.n);
+    while(rk.size<nR)rk.add(Math.floor(Math.random()*R)*C+1+Math.floor(Math.random()*(C-2)));
+    const d=this.bfs(sr*C,gr*C+C-1,i=>!rk.has(i));if(d>0){Object.assign(g,{a:sr*C,b:gr*C+C-1,rk,bl:new Set(),min:d-1,cur:sr*C+1,done:0});return}}},
+  tog(g,i){if(g.done>0||i<0||i===g.a||i===g.b)return;if(g.rk.has(i)){beep(150,.1,'sawtooth',.04);return}
+   if(g.bl.has(i))g.bl.delete(i);else g.bl.add(i);beep(g.bl.has(i)?520:330,.05,'triangle',.05);
+   if(this.bfs(g.a,g.b,j=>g.bl.has(j))>0){const p=g.bl.size<=g.min,v=p?2:1;g.score+=v;g.n++;g.done=.7;const C=this.C;
+    fx(g,this.ox+(g.b%C)*this.S+23,this.oy+Math.floor(g.b/C)*this.S,p?'Perfect path! +2':'Level done! +1','#7bd389');beep(p?988:784,.12,'triangle',.06)}},
+  down(g,x,y){const c=Math.floor((x-this.ox)/this.S),r=Math.floor((y-this.oy)/this.S);if(c>=0&&c<this.C&&r>=0&&r<this.R){g.kb=false;this.tog(g,r*this.C+c)}},
+  key(g,e){const C=this.C,R=this.R,c=g.cur%C,r=Math.floor(g.cur/C);g.kb=true;
+   if(e.code==='ArrowLeft'&&c>0)g.cur--;if(e.code==='ArrowRight'&&c<C-1)g.cur++;if(e.code==='ArrowUp'&&r>0)g.cur-=C;if(e.code==='ArrowDown'&&r<R-1)g.cur+=C;
+   if(e.code==='Space'||e.code==='Enter')this.tog(g,g.cur)},
+  update(g,dt){if(g.done>0){g.done-=dt;if(g.done<=0)this.lvl(g)}},
+  draw(g,c){const{C,R,S,ox,oy}=this;const sk=c.createLinearGradient(0,0,0,GH);sk.addColorStop(0,'#8ecae6');sk.addColorStop(1,'#cfe8ff');c.fillStyle=sk;c.fillRect(0,0,GW,GH);
+   c.fillStyle='#1d1a26';c.font='800 13px Nunito,sans-serif';c.textAlign='center';c.fillText(`Blocks: ${g.bl.size} · Fewest possible: ${g.min}`,GW/2,50);
+   for(let i=0;i<C*R;i++){const x=ox+(i%C)*S,y=oy+Math.floor(i/C)*S;box(c,x+1,y+1,S-2,S-2,6,'rgba(255,255,255,.35)');
+    if(g.rk.has(i)){for(let k=0;k<3;k++)poly(c,[[x+5+k*12,y+S-4],[x+11+k*12,y+12],[x+17+k*12,y+S-4]],'#6b7080');}
+    if(g.bl.has(i)||i===g.a||i===g.b){box(c,x+2,y+8,S-4,S-10,5,'#a0522d');box(c,x+2,y+8,S-4,10,5,'#7bd389')}
+    if(g.kb&&i===g.cur){rr(c,x+1,y+1,S-2,S-2,6);c.strokeStyle='#ff5a3c';c.lineWidth=3;c.stroke()}}
+   const hx=ox+(g.a%C)*S+S/2,hy=oy+Math.floor(g.a/C)*S+10;const at=g.done>0?{x:ox+(g.b%C)*S+S/2,y:oy+Math.floor(g.b/C)*S+10}:{x:hx,y:hy};
+   box(c,at.x-6,at.y-16,12,14,4,'#ff5a3c');circ(c,at.x,at.y-22,7,'#f0c5a0');circ(c,at.x+2,at.y-23,1.3,'#1d1a26');
+   const fx0=ox+(g.b%C)*S+S/2,fy=oy+Math.floor(g.b/C)*S+8;box(c,fx0-1,fy-26,3,26,1,'#1d1a26');poly(c,[[fx0+2,fy-26],[fx0+16,fy-20],[fx0+2,fy-14]],'#ffc233')}},
+ hello:{title:'Say hello',unit:'hellos',dur:40,th:[6,12,18],how:'A player says hello in their own language. Tap the flag of the country where that language is spoken. A right answer scores a point, a wrong one costs 3 seconds. Keys: 1 to 4.',
+  init(g){this.nx(g)},
+  nx(g){const L=shuffle(LANGS.slice());g.q=L[0];g.opts=shuffle(L.slice(0,4));g.wr=new Set();g.pop=0},
+  at(i){return[40+(i%2)*210,138+Math.floor(i/2)*90]},
+  pickI(g,i){if(g.wr.has(i))return;const o=g.opts[i],[bx,by]=this.at(i);
+   if(o===g.q){g.score++;fx(g,bx+95,by+30,o.lang+'! +1','#7bd389');beep(820,.07,'triangle',.06);this.nx(g)}
+   else{g.wr.add(i);g.time=Math.max(0,g.time-3);fx(g,bx+95,by+30,'-3 seconds','#ff5a3c');beep(150,.15,'sawtooth',.05)}},
+  down(g,x,y){for(let i=0;i<4;i++){const[bx,by]=this.at(i);if(x>bx&&x<bx+190&&y>by&&y<by+80){this.pickI(g,i);return}}},
+  key(g,e){const k='1234'.indexOf(e.key);if(k>=0)this.pickI(g,k)},
+  update(g,dt){g.pop+=dt},
+  draw(g,c){c.fillStyle='#fff1d6';c.fillRect(0,0,GW,GH);
+   const s=Math.min(1,g.pop*6);c.save();c.translate(GW/2,82);c.scale(s,s);box(c,-140,-34,280,64,18,'#ffffff');poly(c,[[-14,28],[10,28],[-22,44]],'#ffffff');
+   c.fillStyle='#1d1a26';c.font=`700 34px ${PX}`;c.textAlign='center';c.fillText(g.q.g,0,10);c.restore();
+   for(let i=0;i<4;i++){const[bx,by]=this.at(i),o=g.opts[i];c.globalAlpha=g.wr.has(i)?.35:1;box(c,bx,by,190,80,14,'#1d1a26');box(c,bx+4,by+4,182,72,11,'#fff8e6');
+    flagDraw(c,o.f,bx+14,by+17,66,44);rr(c,bx+14,by+17,66,44,3);c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1;c.stroke();
+    c.fillStyle='#1d1a26';c.font='800 16px Nunito,sans-serif';c.textAlign='left';c.fillText(o.land,bx+92,by+46);c.fillStyle='#9aa0b2';c.font='800 11px Nunito,sans-serif';c.fillText(String(i+1),bx+172,by+20)}c.globalAlpha=1}},
+ dropoff:{title:'Find the hard level',unit:'answers',dur:40,th:[6,12,18],how:'The chart shows how many players finished each level. Tap the level where the number falls the most: that level is too hard! A right answer scores a point, a wrong one costs 3 seconds. Keys: 1 to 6.',
+  init(g){this.nx(g)},
+  nx(g){const n=6,k=1+Math.floor(Math.random()*(n-1)),big=Math.max(14,34-g.score*1.5);let v=100;g.v=[];
+   for(let i=0;i<n;i++){if(i>0)v-=i===k?rand(big,big+8):rand(2,Math.min(9,big-6));g.v.push(Math.round(v))}g.k=k;g.wr=new Set()},
+  pickI(g,i){if(i<0||i>5||g.wr.has(i))return;const x=56+i*70+24;
+   if(i===g.k){g.score++;fx(g,x,90,`Level ${i+1} is too hard! +1`,'#2a9d8f');beep(820,.07,'triangle',.06);this.nx(g)}
+   else{g.wr.add(i);g.time=Math.max(0,g.time-3);fx(g,x,120,'-3 seconds','#ff5a3c');beep(150,.15,'sawtooth',.05)}},
+  down(g,x,y){if(y>64)this.pickI(g,Math.floor((x-46)/70))},
+  key(g,e){const k='123456'.indexOf(e.key);if(k>=0)this.pickI(g,k)},
+  draw(g,c){c.fillStyle='#f8fafc';c.fillRect(0,0,GW,GH);c.fillStyle='#e2e8f0';for(let y=86;y<=286;y+=40)c.fillRect(40,y,420,1);
+   c.fillStyle='#1d1a26';c.font='800 14px Nunito,sans-serif';c.textAlign='center';c.fillText('Players who finished each level',GW/2,56);
+   for(let i=0;i<6;i++){const x=56+i*70,h=g.v[i]*2;c.globalAlpha=g.wr.has(i)?.35:1;box(c,x,286-h,48,h,6,g.wr.has(i)?'#e63946':'#3a86ff');
+    c.fillStyle='#1d1a26';c.font='800 13px Nunito,sans-serif';c.fillText(g.v[i],x+24,280-h);c.fillStyle='#57506a';c.font='800 12px Nunito,sans-serif';c.fillText(`Level ${i+1}`,x+24,304)}c.globalAlpha=1}},
  balance:{title:'Keep it balanced',unit:'seconds',dur:0,th:[25,45,70],overMsg:'The project stalled!',how:'You run the studio! Four teams need budget. Their bars drain over time: tap a bar (or press 1 to 4) to top it up. If any bar runs empty, the project stalls. Watch out for crunch time!',
   init(g){g.v=[70,70,70,70];g.r=[7,9,8,10];g.cd=[0,0,0,0];g.ev=6;g.boost=-1;g.bt=0},
   update(g,dt){const m=1+g.t/25;for(let i=0;i<4;i++){g.v[i]-=g.r[i]*m*dt*(g.boost===i?2.5:1);g.cd[i]-=dt;if(g.v[i]<=0&&!g.over){g.v[i]=0;g.over=1;beep(90,.4,'sawtooth',.08)}}
