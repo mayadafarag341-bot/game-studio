@@ -2,7 +2,11 @@
 
 # game studio
 
-A cozy 2D game set inside a game development studio office. Open `index.html` in a browser to play: it is one file and needs no build step. It works on computers and phones.
+**Play it here:** https://mayadafarag341-bot.github.io/game-studio/
+
+<img src="assets/qr-code.png" width="220" alt="QR code that opens the game">
+
+A cozy 2D game set inside a game development studio office. Or open `index.html` in a browser to play: it is one file and needs no build step. It works on computers and phones.
 
 ## How to play
 
