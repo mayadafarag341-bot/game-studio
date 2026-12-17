@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studio office game</title>
+<title>2D Pixeled Studio</title>
 <meta name="claude:search" content="A cozy 2D game set inside a game development studio office with desks, computers, plants, posters, a bookshelf and an arcade cabinet. Walk around the scrolling office, right-click or tap each of fifteen team members in formal suits to hear a short, simple description of their job out loud, answer a different question about it each visit, then play fifteen different mini games and aim for at least one star in each, one per role, from animator, developer and concept artist to level designer, localization specialist, data analyst and studio director. Unlock office decorations with stars, pet the office cat, take a daily challenge, collect trophies and play chiptune background music. Works on phones with a touch joystick and tap controls. An office life sim with a mini game collection and star ratings.">
 <meta name="theme-color" content="#1d1a26">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Studio">
+<meta name="apple-mobile-web-app-title" content="Pixeled Studio">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316a34a'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='sans-serif' font-size='26' font-weight='600' fill='%23fff'%3EGS%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316a34a'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='sans-serif' font-size='26' font-weight='600' fill='%23fff'%3E2D%3C/text%3E%3C/svg%3E">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd54a,#1d1a26);--ink:light-dark(#1d1a26,#fff1c9);--panel:light-dark(#fff8e6,#2a2636);--line:light-dark(#1d1a26,#4d4566);--muted:light-dark(#57506a,#c4bad6);--acc:#ff5a3c;--chip:light-dark(#ffe7a3,#3a3450)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -133,7 +133,7 @@ aside h3 span{font:800 15px Nunito,sans-serif;color:var(--muted)}
 </head>
 <body>
 <header>
-  <div class="logo" id="logo" aria-hidden="true">GS</div>
+  <div class="logo" id="logo" aria-hidden="true">2D</div>
   <div class="title">
     <label for="sname">Studio name (tap to edit)</label>
     <input id="sname" maxlength="26" placeholder="Name your studio" autocomplete="off" spellcheck="false">
@@ -233,8 +233,9 @@ aside h3 span{font:800 15px Nunito,sans-serif;color:var(--muted)}
 const W=1920,H=560,GW=480,GH=320,TAU=Math.PI*2;
 const $=i=>document.getElementById(i);
 const cv=$('world'),cx=cv.getContext('2d');
-const S={name:'',best:{},names:{},met:{},voice:true,won:false,decorN:-1,music:false,pets:0,owl:false,tro:null,daily:{done:'',streak:0,best:0}};
-function loadS(d){if(!d||typeof d!=='object')return;if(typeof d.name==='string')S.name=d.name;for(const k of['best','names','met'])if(d[k]&&typeof d[k]==='object')S[k]=d[k];for(const k of['voice','won','music','owl'])if(typeof d[k]==='boolean')S[k]=d[k];for(const k of['decorN','pets'])if(typeof d[k]==='number')S[k]=d[k];if(d.tro&&typeof d.tro==='object')S.tro=d.tro;if(d.daily&&typeof d.daily==='object')S.daily=Object.assign({done:'',streak:0,best:0},d.daily)}
+const DEFAULT_NAME='2D Pixeled Studio';
+const S={name:DEFAULT_NAME,best:{},names:{},met:{},voice:true,won:false,decorN:-1,music:false,pets:0,owl:false,tro:null,daily:{done:'',streak:0,best:0}};
+function loadS(d){if(!d||typeof d!=='object')return;if(typeof d.name==='string'&&d.name.trim())S.name=d.name;for(const k of['best','names','met'])if(d[k]&&typeof d[k]==='object')S[k]=d[k];for(const k of['voice','won','music','owl'])if(typeof d[k]==='boolean')S[k]=d[k];for(const k of['decorN','pets'])if(typeof d[k]==='number')S[k]=d[k];if(d.tro&&typeof d.tro==='object')S.tro=d.tro;if(d.daily&&typeof d.daily==='object')S.daily=Object.assign({done:'',streak:0,best:0},d.daily)}
 try{loadS(JSON.parse(localStorage.getItem('studio-office')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('studio-office',JSON.stringify(S))}catch(e){}};
 const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -276,7 +277,7 @@ function shade(hex,a){const n=parseInt(hex.slice(1),16),f=v=>Math.round(a<0?v*(1
 function wrap(c,txt,x,y,mw,lh){let line='';for(const w of txt.split(' ')){const t=line?line+' '+w:w;if(c.measureText(t).width>mw&&line){c.fillText(line,x,y);line=w;y+=lh}else line=t}c.fillText(line,x,y);return y}
 function star(c,x,y,r,f,s){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}c.closePath();if(f){c.fillStyle=f;c.fill()}if(s){c.strokeStyle=s;c.lineWidth=2;c.stroke()}}
 function shadow(c,x,y,rx,ry){ell(c,x,y,rx,ry,'rgba(70,35,15,.2)')}
-const initials=()=>{const w=(S.name||'').trim().split(/\s+/).filter(Boolean);return w.length?(w.length>1?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase():'GS'};
+const initials=()=>{const w=(S.name||'').trim().split(/\s+/).filter(Boolean);return w.length?(w.length>1&&w[0].length>2?w[0][0]+w[1][0]:w[0].slice(0,2)).toUpperCase():'GS'};
 
 /* ---------- people in formal clothes ---------- */
 function hairBack(c,L){
@@ -408,7 +409,7 @@ const TEAM=[
   tools:['Discord','Social media','Newsletters','Live streams'],with:['Data analyst','Localization specialist','QA tester'],
   path:'Write clearly and kindly, help run an online community or club, and learn how each social media platform works.',
   fact:'Reads every single player message, even the ones in all caps.',lines:['Players love the new update!','Reading your feedback now.','Live stream at five!']},
- {id:'da',name:'Priya Nair',role:'Data analyst',x:1085,y:492,game:'dropoff',
+ {id:'da',name:'Priya Nair',role:'Data analyst',x:1085,y:492,game:'chart',
   look:{skin:'#a8714b',hair:'#1b1b1f',hs:'bun',suit:'#355070',shirt:'#ffffff',pants:'#355070',bow:'#e56b6f',acc:'glasses'},
   day:['Checks how many people played today','Finds the levels where players stop','Makes clear charts for the team','Tests which of two ideas players like more'],
   tools:['Spreadsheets','Analytics dashboards','SQL','Charts'],with:['Game designer','Level designer','Community manager'],
@@ -1222,19 +1223,25 @@ const GAMES={
    for(let i=0;i<4;i++){const[bx,by]=this.at(i),o=g.opts[i];c.globalAlpha=g.wr.has(i)?.35:1;box(c,bx,by,190,80,14,'#1d1a26');box(c,bx+4,by+4,182,72,11,'#fff8e6');
     flagDraw(c,o.f,bx+14,by+17,66,44);rr(c,bx+14,by+17,66,44,3);c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=1;c.stroke();
     c.fillStyle='#1d1a26';c.font='800 16px Nunito,sans-serif';c.textAlign='left';c.fillText(o.land,bx+92,by+46);c.fillStyle='#9aa0b2';c.font='800 11px Nunito,sans-serif';c.fillText(String(i+1),bx+172,by+20)}c.globalAlpha=1}},
- dropoff:{title:'Find the hard level',unit:'answers',dur:40,th:[6,12,18],how:'The chart shows how many players finished each level. Tap the level where the number falls the most: that level is too hard! A right answer scores a point, a wrong one costs 3 seconds. Keys: 1 to 6.',
+ chart:{title:'Chart questions',unit:'answers',dur:40,th:[6,12,18],how:'The chart shows how many players played each day this week. Read the question at the top and tap the right day. A right answer scores a point, a wrong one costs 3 seconds. Keys: 1 to 7.',
+  D:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
   init(g){this.nx(g)},
-  nx(g){const n=6,k=1+Math.floor(Math.random()*(n-1)),big=Math.max(14,34-g.score*1.5);let v=100;g.v=[];
-   for(let i=0;i<n;i++){if(i>0)v-=i===k?rand(big,big+8):rand(2,Math.min(9,big-6));g.v.push(Math.round(v))}g.k=k;g.wr=new Set()},
-  pickI(g,i){if(i<0||i>5||g.wr.has(i))return;const x=56+i*70+24;
-   if(i===g.k){g.score++;fx(g,x,90,`Level ${i+1} is too hard! +1`,'#2a9d8f');beep(820,.07,'triangle',.06);this.nx(g)}
-   else{g.wr.add(i);g.time=Math.max(0,g.time-3);fx(g,x,120,'-3 seconds','#ff5a3c');beep(150,.15,'sawtooth',.05)}},
-  down(g,x,y){if(y>64)this.pickI(g,Math.floor((x-46)/70))},
-  key(g,e){const k='123456'.indexOf(e.key);if(k>=0)this.pickI(g,k)},
-  draw(g,c){c.fillStyle='#f8fafc';c.fillRect(0,0,GW,GH);c.fillStyle='#e2e8f0';for(let y=86;y<=286;y+=40)c.fillRect(40,y,420,1);
-   c.fillStyle='#1d1a26';c.font='800 14px Nunito,sans-serif';c.textAlign='center';c.fillText('Players who finished each level',GW/2,56);
-   for(let i=0;i<6;i++){const x=56+i*70,h=g.v[i]*2;c.globalAlpha=g.wr.has(i)?.35:1;box(c,x,286-h,48,h,6,g.wr.has(i)?'#e63946':'#3a86ff');
-    c.fillStyle='#1d1a26';c.font='800 13px Nunito,sans-serif';c.fillText(g.v[i],x+24,280-h);c.fillStyle='#57506a';c.font='800 12px Nunito,sans-serif';c.fillText(`Level ${i+1}`,x+24,304)}c.globalAlpha=1}},
+  nx(g){const hard=g.score>=6,pool=[];for(let v=hard?40:15;v<=(hard?85:100);v+=5)pool.push(v);g.v=shuffle(pool).slice(0,7);g.wr=new Set();
+   const mx=g.v.indexOf(Math.max(...g.v)),mn=g.v.indexOf(Math.min(...g.v)),ex=Math.floor(Math.random()*7),types=['most','fewest','exact','weekend'].filter(t=>t!==g.last);g.last=pick(types);
+   if(g.last==='most'){g.q='Which day had the most players?';g.ans=mx}
+   if(g.last==='fewest'){g.q='Which day had the fewest players?';g.ans=mn}
+   if(g.last==='exact'){g.q=`Which day had exactly ${g.v[ex]} players?`;g.ans=ex}
+   if(g.last==='weekend'){g.q='Which weekend day had more players?';g.ans=g.v[5]>g.v[6]?5:6}},
+  pickI(g,i){if(i<0||i>6||g.wr.has(i))return;const x=44+i*60+21;
+   if(i===g.ans){g.score++;fx(g,x,110,'Correct! +1','#2a9d8f');beep(820,.07,'triangle',.06);this.nx(g)}
+   else{g.wr.add(i);g.time=Math.max(0,g.time-3);fx(g,x,130,'-3 seconds','#ff5a3c');beep(150,.15,'sawtooth',.05)}},
+  down(g,x,y){if(y>70)this.pickI(g,Math.floor((x-34)/60))},
+  key(g,e){const k='1234567'.indexOf(e.key);if(k>=0)this.pickI(g,k)},
+  draw(g,c){c.fillStyle='#f8fafc';c.fillRect(0,0,GW,GH);c.fillStyle='#e2e8f0';for(let y=100;y<=280;y+=36)c.fillRect(34,y,420,1);
+   box(c,60,44,360,28,10,'#1d1a26');c.fillStyle='#fff1c9';c.font='800 15px Nunito,sans-serif';c.textAlign='center';c.fillText(g.q,GW/2,63);
+   for(let i=0;i<7;i++){const x=44+i*60,h=g.v[i]*1.8,we=i>4,w=g.wr.has(i);c.globalAlpha=w?.35:1;
+    box(c,x,280-h,42,h,6,w?'#e63946':we?'#8e44ad':'#3a86ff');c.fillStyle='#1d1a26';c.font='800 13px Nunito,sans-serif';c.fillText(g.v[i],x+21,274-h);
+    c.fillStyle=we?'#8e44ad':'#57506a';c.font='800 12px Nunito,sans-serif';c.fillText(this.D[i],x+21,300)}c.globalAlpha=1}},
  balance:{title:'Keep it balanced',unit:'seconds',dur:0,th:[25,45,70],overMsg:'The project stalled!',how:'You run the studio! Four teams need budget. Their bars drain over time: tap a bar (or press 1 to 4) to top it up. If any bar runs empty, the project stalls. Watch out for crunch time!',
   init(g){g.v=[70,70,70,70];g.r=[7,9,8,10];g.cd=[0,0,0,0];g.ev=6;g.boost=-1;g.bt=0},
   update(g,dt){const m=1+g.t/25;for(let i=0;i<4;i++){g.v[i]-=g.r[i]*m*dt*(g.boost===i?2.5:1);g.cd[i]-=dt;if(g.v[i]<=0&&!g.over){g.v[i]=0;g.over=1;beep(90,.4,'sawtooth',.08)}}

@@ -1,6 +1,6 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# game studio
+# 2D Pixeled Studio
 
 **Play it here:** https://mayadafarag341-bot.github.io/game-studio/
 
@@ -48,7 +48,7 @@ The game is also a small installable web app (`manifest.webmanifest`, `sw.js` an
 | Idris Bello | QA tester | Spot the glitch: find the slime with the slightly different colour |
 | Omar Farouk | Level designer | Level builder: place blocks to make a path from the hero to the flag |
 | Rami Aziz | Community manager | Fast replies: type the answers to player messages |
-| Priya Nair | Data analyst | Find the hard level: spot the level where the most players quit |
+| Priya Nair | Data analyst | Chart questions: read a chart of players per day and tap the right answer |
 | Adam Khalil | Studio director | Keep it balanced: keep four teams' budgets from running out |
 | Sofia Rossi | Localization specialist | Say hello: match a greeting to the flag of its country |
 

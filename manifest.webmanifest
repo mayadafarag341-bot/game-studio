@@ -1,7 +1,7 @@
 {
-  "name": "Studio office game",
-  "short_name": "Studio",
-  "description": "Run a game studio: meet twelve teammates, learn their jobs and play their mini games.",
+  "name": "2D Pixeled Studio",
+  "short_name": "Pixeled",
+  "description": "Run a game studio: meet fifteen teammates, learn their jobs and play their mini games.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
