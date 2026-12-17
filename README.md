@@ -9,7 +9,7 @@ A cozy 2D game set inside a game development studio office. Open `index.html` in
 - **Computer:** walk with **W A S D**, the **arrow keys**, or by clicking the floor. **Right-click** a teammate (or press **E** next to one) to open their job card.
 - **Phone:** drag anywhere on the office to use the touch joystick, or tap the floor to walk there. Tap a teammate to open their job card, or press the **Talk** button when you are close. Mini games fill the screen. Turn the phone sideways for a bigger view.
 - The office is wider than the screen and scrolls as you walk.
-- Each teammate introduces themselves out loud, using the browser's text-to-speech: their job, the skills it needs, the tools they use, and how to become one. The first time you meet someone, their mini game unlocks when they finish talking (or press **Skip talk**). Turn voices off with the **Voice** button.
+- Each teammate gives a short, simple talk out loud about their job, the skills it needs and the tools they use, using the browser's text-to-speech. Then they ask you an easy question about the job. Answer it right to unlock their mini game (a wrong answer just lets you try again). Tap **More about this job** on the card for a normal day, how to become one, and a fun fact. Turn voices off with the **Voice** button.
 - Every teammate has their own mini game worth up to 3 stars (36 in total).
 - **Goal:** win at least 1 star in all 12 games (12 of the 36 stars) to complete the studio. Then try for all 36.
 - Tap the studio name at the top to rename the studio. Tap a teammate's name on their card to rename them.
@@ -19,7 +19,7 @@ A cozy 2D game set inside a game development studio office. Open `index.html` in
 - **Decorations:** stars unlock new things in the office: a neon sign (3 stars), an aquarium (6), beanbags (9), a jukebox (12), a big screen TV (18), a golden statue of you (27) and a legendary studio sign (36).
 - **Pixel the office cat** wanders around, naps, and sometimes follows you. Click or tap Pixel (or press **E** nearby) to pet them.
 - **Daily challenge:** each day one teammate is marked with a gold ring. Reach their 2-star score that day to grow your streak.
-- **Trophies:** 12 trophies to collect, shown under the team list. Tap one to see how to earn it.
+- **Trophies:** 12 trophies to collect, such as *Job expert* for answering all 12 job questions, shown under the team list. Tap one to see how to earn it.
 - **Music:** chiptune background music, off by default. It gets quieter while someone is talking.
 - Mini games pause when you switch apps. Phones give a small vibration on hits and misses.
 - **Reset progress** (press it twice) erases stars, trophies and the daily streak.

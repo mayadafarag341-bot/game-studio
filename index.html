@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio office game</title>
-<meta name="claude:search" content="A cozy 2D game set inside a game development studio office with desks, computers, plants, posters, a bookshelf and an arcade cabinet. Walk around the scrolling office, right-click or tap each of twelve team members in formal suits to hear them describe their job out loud and read the skills and tools it needs, then play twelve different mini games and aim for at least one star in each, one per role, from animator and developer to writer, UI designer, marketing manager and studio director. Unlock office decorations with stars, pet the office cat, take a daily challenge, collect trophies and play chiptune background music. Works on phones with a touch joystick and tap controls. An office life sim with a mini game collection and star ratings.">
+<meta name="claude:search" content="A cozy 2D game set inside a game development studio office with desks, computers, plants, posters, a bookshelf and an arcade cabinet. Walk around the scrolling office, right-click or tap each of twelve team members in formal suits to hear a short, simple description of their job out loud, answer an easy question about it, then play twelve different mini games and aim for at least one star in each, one per role, from animator and developer to writer, UI designer, marketing manager and studio director. Unlock office decorations with stars, pet the office cat, take a daily challenge, collect trophies and play chiptune background music. Works on phones with a touch joystick and tap controls. An office life sim with a mini game collection and star ratings.">
 <meta name="theme-color" content="#1d1a26">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -110,6 +110,20 @@ aside h3 span{font:800 15px Nunito,sans-serif;color:var(--muted)}
 #troInfo{font-size:14px;color:var(--muted);margin:8px 4px 0;min-height:42px}
 #troInfo b{color:var(--ink)}
 .dly{font-weight:800;color:var(--acc)}
+.quiz{margin-top:14px;padding:12px 14px;border:3px dashed var(--line);border-radius:14px}
+.quiz .qh{font-size:14px;font-weight:800;color:var(--acc);margin:0 0 2px}
+.quiz .qq{font:700 21px/1.2 "Pixelify Sans",Nunito,sans-serif;margin:0 0 10px}
+.qa{display:flex;flex-wrap:wrap;gap:8px}
+.qa .btn{flex:1 1 150px}
+.qa .btn.right{background:#2a9d8f;color:#fff}
+.qa .btn.wrong{background:#e63946;color:#fff;opacity:.7}
+.quiz .qr{margin:8px 0 0;font-weight:800;min-height:1.5em}
+.more{margin-top:14px;border-top:2px solid var(--chip);padding-top:8px}
+.more summary{cursor:pointer;font-weight:800;padding:6px 0;min-height:44px;display:flex;align-items:center}
+.more[open] summary{margin-bottom:-6px}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"\25B8";margin-right:8px;color:var(--acc)}
+.more[open] summary::before{content:"\25BE"}
 .rot{display:none;margin:8px 4px 0;font-size:14px;color:var(--muted);text-align:center}
 @media(max-width:560px){#mg{padding:0}#mg .box{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0;box-shadow:none;padding:8px 6px}#mg #gc{max-height:none;width:100%;border-radius:8px}}
 @media(max-width:560px) and (orientation:portrait){.rot{display:block}}
@@ -168,18 +182,27 @@ aside h3 span{font:800 15px Nunito,sans-serif;color:var(--muted)}
         <div class="vrow"><button class="btn alt sm" id="cVoice">Listen again</button><span id="cSpk"></span></div>
       </div>
     </div>
-    <h4>Skills the job needs</h4><div class="chips" id="cSkills"></div>
-    <div class="two">
-      <div><h4>A normal day</h4><ul id="cDay"></ul></div>
-      <div><h4>How to become one</h4><p id="cPath"></p></div>
+    <div class="quiz" id="quiz">
+      <p class="qh">Quick question for you, boss</p>
+      <p class="qq" id="qQ"></p>
+      <div class="qa" id="qA"></div>
+      <p class="qr" id="qR" aria-live="polite"></p>
     </div>
-    <h4>Tools they use</h4><div class="chips" id="cTools"></div>
-    <h4>Works closely with</h4><div class="chips" id="cWith"></div>
-    <p class="fact" id="cFact"></p>
     <div class="mgb">
       <div><b id="cGame"></b><p id="cHow"></p><p class="dly" id="cDaily" hidden></p><p><span class="st" id="cStars"></span> <span id="cBest"></span></p></div>
-      <div class="pcol"><button class="btn" id="cPlay">Play mini game</button><button class="btn alt sm" id="cSkip" hidden>Skip talk</button></div>
+      <div class="pcol"><button class="btn" id="cPlay">Play mini game</button></div>
     </div>
+    <h4>Skills the job needs</h4><div class="chips" id="cSkills"></div>
+    <h4>Tools they use</h4><div class="chips" id="cTools"></div>
+    <details class="more">
+      <summary>More about this job</summary>
+      <div class="two">
+        <div><h4>A normal day</h4><ul id="cDay"></ul></div>
+        <div><h4>How to become one</h4><p id="cPath"></p></div>
+      </div>
+      <h4>Works closely with</h4><div class="chips" id="cWith"></div>
+      <p class="fact" id="cFact"></p>
+    </details>
     <div class="row"><button class="btn alt" id="cClose">Back to office</button></div>
   </div>
 </div>
@@ -314,84 +337,72 @@ function drawPerson(c,L,x,y,s,t,o={}){
 const TEAM=[
  {id:'anim',name:'Layla Haddad',role:'Animator',x:212,y:322,game:'keyframe',
   look:{skin:'#f3c9a8',hair:'#2e1d14',hs:'bun',suit:'#8c2f39',shirt:'#fff8e6',pants:'#8c2f39',skirt:1,pocket:'#ffd23f'},
-  about:'An animator makes characters and objects move. Every walk, jump, attack and facial expression in the game is planned pose by pose, so movement feels smooth, easy to read and full of personality.',
   day:['Plans the key poses for new moves','Animates walk, run and jump cycles','Adds squash, stretch and follow-through','Checks each animation inside the game with the developers'],
   tools:['Spine','Blender','Aseprite','Timing charts'],with:['Pixel artist','Gameplay developer','Game designer'],
   path:'Study animation or illustration, learn the 12 principles of animation, and build a showreel of short, polished animation loops.',
   fact:'Fills the margins of every meeting note with tiny flipbooks.',lines:['Twelve frames for one jump!','Anticipation is everything.','This walk cycle needs more bounce.']},
  {id:'dev',name:'Zayd Al-Amin',role:'Gameplay developer',x:427,y:322,game:'bugs',
   look:{skin:'#c98e62',hair:'#1b1b1f',hs:'short',suit:'#1f3a68',shirt:'#dbeafe',pants:'#1f3a68',tie:'#e63946',acc:'glasses'},
-  about:'A gameplay developer writes the code that makes the game work: how the hero moves, how enemies think, how menus open and how progress is saved. They turn the designer\'s ideas into something you can actually play.',
   day:['Writes code for new features','Fixes bugs found by the QA tester','Makes the game run smoothly on phones','Reviews code written by teammates'],
   tools:['Unity','C#','Visual Studio','Git'],with:['Game designer','QA tester','Animator'],
   path:'Learn a programming language such as C# or C++, make small games in a game engine, and share them online as your portfolio.',
   fact:'Has given a name to every bug ever fixed in this office.',lines:['It works on my machine.','One more build...','Who touched the physics?']},
  {id:'art',name:'Mira Kowalski',role:'Pixel artist',x:642,y:322,game:'pixels',
   look:{skin:'#f6d5c0',hair:'#b5482e',hs:'long',suit:'#a0732a',shirt:'#fff8e6',pants:'#3d3550',bow:'#1d1a26'},
-  about:'A pixel artist draws the game\'s world in tiny squares: heroes, enemies, items, icons and the tiles for every level. With only a few colours, every single pixel has to count.',
   day:['Draws characters and enemies','Paints tilesets for new levels','Designs item and menu icons','Keeps all the art in one colour palette'],
   tools:['Aseprite','Photoshop','Colour palettes','Sprite sheets'],with:['Animator','UI designer','Game designer'],
   path:'Practise drawing every day, study colour and shape, and build a portfolio of characters, tiles and small animated scenes.',
   fact:'Can guess the hex code of a colour by eye. Almost.',lines:['Only four colours. Trust me.','Needs one more highlight pixel.','The new tileset is done!']},
  {id:'snd',name:'Tariq Mansour',role:'Sound designer',x:857,y:322,game:'simon',
   look:{skin:'#8d5a3b',hair:'#141414',hs:'curly',suit:'#2f3640',shirt:'#e8e8ef',pants:'#2f3640',tie:'#ff9f1c',acc:'headphones',accC:'#ff5a3c'},
-  about:'A sound designer creates everything you hear: footsteps, coins, explosions, menu clicks and the music that sets the mood. Good sound tells players what is happening even before they see it.',
   day:['Records and edits sound effects','Composes or edits music tracks','Mixes the volume of every sound','Connects sounds to events in the game'],
   tools:['FMOD','Reaper','Microphones','Synthesizers'],with:['Gameplay developer','Game designer','Animator'],
   path:'Learn audio editing and music basics, record your own sound effects, and redesign the sound of game clips to show your skills.',
   fact:'The coin sound in the last game is a spoon tapping a mug.',lines:['Listen... hear that?','Needs more bass.','Recording footsteps on gravel.']},
  {id:'ui',name:'Kenji Park',role:'UI designer',x:1072,y:322,game:'stack',
   look:{skin:'#f1d3b3',hair:'#111111',hs:'slick',suit:'#264653',shirt:'#ffffff',pants:'#264653',bow:'#ffc233',acc:'tablet'},
-  about:'A UI (user interface) designer creates everything you tap and read on screen: menus, buttons, health bars, maps and pop-ups. A good interface helps players find what they need without having to think.',
   day:['Sketches menu layouts','Designs buttons, icons and the HUD','Builds clickable prototypes','Tests whether players understand each screen'],
   tools:['Figma','Photoshop','Unity UI','Wireframes'],with:['Pixel artist','Gameplay developer','Game designer'],
   path:'Learn layout, typography and colour, redesign menus from games you like, and show the before and after in a portfolio.',
   fact:'Has redesigned the office coffee machine menu twice.',lines:['Is this button big enough?','Fewer words, clearer icons.','Testing the new menu.']},
  {id:'wr',name:'Yasmin Noor',role:'Narrative writer',x:1287,y:322,game:'story',
   look:{skin:'#e0ac69',hair:'#2e1d14',hs:'long',suit:'#6b4226',shirt:'#fff8e6',pants:'#4a3020',tie:'#2a9d8f',acc:'book'},
-  about:'A narrative writer creates the story of the game: the world, the characters, the dialogue and every line of text. They make players care about what happens next.',
   day:['Writes dialogue for characters','Plans the main story and side quests','Writes item and quest descriptions','Works with designers on big story moments'],
   tools:['Google Docs','Twine','Story maps','Dialogue editors'],with:['Game designer','Animator','Sound designer'],
   path:'Write a lot and read a lot, make short interactive stories in Twine, and study how stories are told in games you love.',
   fact:'Has named every plant in the office after a famous villain.',lines:['Every hero needs a weakness.','Plot twist incoming!','Writing chapter three.']},
  {id:'gd',name:'Hana Sato',role:'Game designer',x:212,y:492,game:'runner',
   look:{skin:'#e8b48f',hair:'#5a3a22',hs:'bob',suit:'#1b6f6a',shirt:'#fff8e6',pants:'#1b6f6a',skirt:1,pocket:'#ff8fab'},
-  about:'A game designer decides how the game plays: the rules, the goals, the levels, the rewards and how hard it gets. Their job is to make the game fun, fair and easy to understand.',
   day:['Writes design documents','Plans levels and challenges','Balances difficulty and rewards','Watches playtests and improves the game'],
   tools:['Design documents','Spreadsheets','Paper prototypes','Unity'],with:['Gameplay developer','Narrative writer','QA tester'],
   path:'Play many kinds of games and ask why they work, make small video games or board games, and write clear design documents about them.',
   fact:'Keeps a notebook of 300 game ideas. Seven of them are good.',lines:['What if the floor is lava?','Too easy. Add spikes.','Playtest time!']},
  {id:'qa',name:'Idris Bello',role:'QA tester',x:427,y:492,game:'glitch',
   look:{skin:'#7a4a2e',hair:'#1b1b1f',hs:'short',suit:'#5c6370',shirt:'#e0f2fe',pants:'#5c6370',acc:'badge'},
-  about:'A QA (quality assurance) tester plays the game again and again on purpose to find bugs, crashes and anything confusing. They write clear reports so the team can fix problems before players ever see them.',
   day:['Tests each new build of the game','Tries strange moves to break things','Writes clear, step-by-step bug reports','Checks that fixed bugs stay fixed'],
   tools:['Jira','Test plans','Screen recording','A drawer of test phones'],with:['Gameplay developer','Producer','Game designer'],
   path:'Be patient and curious, learn to write clear step-by-step bug reports, and join public game betas to practise testing.',
   fact:'Once walked into the same wall for an hour and found three bugs.',lines:['Found another one!','What if I jump here...','Bug report filed.']},
  {id:'pm',name:'Salma Rahman',role:'Producer',x:642,y:492,game:'catch',
   look:{skin:'#f1c27d',hair:'#191919',hs:'long',suit:'#22223b',shirt:'#ffffff',pants:'#22223b',skirt:1,pocket:'#e63946',acc:'clipboard'},
-  about:'A producer keeps the whole studio on track. They plan the schedule, split big goals into small tasks, remove anything that blocks the team, and make sure the game ships on time and on budget.',
   day:['Runs the short daily team meeting','Plans tasks for the next sprint','Tracks the schedule and budget','Solves problems that block the team'],
   tools:['Jira','Trello','Calendars','Spreadsheets'],with:['Studio director','Every team member'],
   path:'Learn project management, practise organising group projects, and understand a little about every job in the studio.',
   fact:'Has a sticky note reminding them to buy sticky notes.',lines:['Stand-up in five minutes!','That task is due Friday.','Who owns this ticket?']},
  {id:'cm',name:'Rami Aziz',role:'Community manager',x:866,y:500,game:'typing',
   look:{skin:'#ffdbac',hair:'#c98b2e',hs:'slick',suit:'#8d99ae',shirt:'#ffffff',pants:'#5c6370',tie:'#00a6c8',acc:'phone'},
-  about:'A community manager is the voice of the studio. They talk with players every day, share news and updates, answer questions, and bring player feedback back to the team.',
   day:['Posts news and patch notes','Answers player messages','Collects feedback and bug reports','Hosts live streams and community events'],
   tools:['Discord','Social media','Newsletters','Live streams'],with:['Marketing manager','Producer','QA tester'],
   path:'Write clearly and kindly, help run an online community or club, and learn how each social media platform works.',
   fact:'Reads every single player message, even the ones in all caps.',lines:['Players love the new trailer!','Patch notes are live.','Reading your feedback now.']},
  {id:'mk',name:'Farah Saleh',role:'Marketing manager',x:1085,y:492,game:'trend',
   look:{skin:'#f3c9a8',hair:'#4a2c1a',hs:'long',suit:'#c0392b',shirt:'#ffffff',pants:'#c0392b',skirt:1,pocket:'#ffffff'},
-  about:'A marketing manager helps the right players discover the game. They plan trailers, store pages, ads and launch events, and study what makes people excited to play.',
   day:['Plans trailers and screenshots','Writes the store page','Runs ads and social media campaigns','Reads the numbers to see what players like'],
   tools:['Analytics','Store pages','Video editing','Social media'],with:['Community manager','Studio director','Pixel artist'],
   path:'Study marketing or business, learn how game trailers and store pages work, and practise promoting small projects of your own.',
   fact:'Can cut a one-minute trailer down to fifteen seconds in one coffee break.',lines:['The trailer goes live today!','Wishlists are going up!','Which screenshot looks best?']},
  {id:'dir',name:'Adam Khalil',role:'Studio director',x:1350,y:496,game:'balance',
   look:{skin:'#d9a37c',hair:'#8f8f8f',hs:'slick',suit:'#151515',shirt:'#ffffff',pants:'#151515',tie:'#ffc233',pocket:'#ffc233'},
-  about:'The studio director leads the whole company. They set the vision for the games, hire the team, manage the money, and make the big decisions about what the studio makes next.',
   day:['Sets goals for the studio','Meets publishers and partners','Approves budgets and new hires','Plays every game before it launches'],
   tools:['Business plans','Budgets','Pitch decks','Team meetings'],with:['Producer','Marketing manager','Every team lead'],
   path:'Get experience in one game job first, then learn leadership, business and budgeting. Many directors started as designers, artists or developers.',
@@ -399,7 +410,12 @@ const TEAM=[
 ];
 const SKILLS={anim:['Drawing','Timing','Acting out movement','Patience'],dev:['Logic','Maths','Problem solving','Teamwork'],art:['Drawing','Colour theory','Attention to detail','A strong style'],snd:['Careful listening','Music theory','Recording','Creativity'],ui:['Layout','Typography','Empathy for players','Clear thinking'],wr:['Storytelling','Writing dialogue','Imagination','Editing'],gd:['Creativity','Problem solving','Clear writing','Understanding players'],qa:['Patience','Attention to detail','Clear writing','Curiosity'],pm:['Organisation','Communication','Planning','Staying calm under pressure'],cm:['Friendly writing','Listening','Patience','Social media know-how'],mk:['Communication','Creativity','Reading data','Spotting trends'],dir:['Leadership','Decision making','Business sense','A clear vision']};
 const VOX={anim:['f',1.15],dev:['m',1],art:['f',1.25],snd:['m',.85],ui:['m',1.1],wr:['f',1],gd:['f',1.1],qa:['m',.95],pm:['f',.95],cm:['m',1.15],mk:['f',1.05],dir:['m',.8]};
-TEAM.forEach((n,i)=>{n.seed=i*1.37;n.bub='';n.bubT=0;n.flip=false;n.skills=SKILLS[n.id];n.greet=-1e9});
+/* short, simple job descriptions */
+const ABOUT={anim:'I make the characters move. Every walk, jump and smile in the game is my work.',dev:'I write the code that makes the game work when you press a button.',art:'I draw the heroes, monsters and worlds out of tiny squares called pixels.',snd:'I make every sound you hear: footsteps, coins, explosions and music.',ui:'I design the menus, buttons and health bars you see on the screen.',wr:'I write the story and the words the characters say.',gd:'I invent the rules and the levels, and I make sure the game is fun.',qa:'I play the game again and again to find bugs before the players do.',pm:'I make the plan and help the team finish the game on time.',cm:'I talk with the players every day and share the studio news.',mk:'I help people find our game with trailers and ads.',dir:'I lead the whole studio and make the big decisions.'};
+/* one easy question per job: [question, right answer, wrong, wrong] */
+const QUIZ={anim:['What does an animator do?','Makes characters move','Fixes the Wi-Fi','Sells tickets'],dev:['What does a developer write?','Code','Songs','Letters'],art:['What tiny squares do I draw with?','Pixels','Bricks','Stickers'],snd:['What do I make for the game?','Sounds and music','Menus','Pizza'],ui:['What do I design?','Menus and buttons','Car engines','Clothes'],wr:['What do I write?','The story','The code','The prices'],gd:['What do I invent?','The rules and levels','New colours','Phones'],qa:['What do I look for in the game?','Bugs','Coins','Snacks'],pm:['What do I help the team do?','Finish on time','Draw monsters','Sing songs'],cm:['Who do I talk with every day?','The players','Robots','Nobody'],mk:['How do I help people find our game?','Trailers and ads','I hide it','I fix bugs'],dir:['What do I lead?','The whole studio','Only the cat','The coffee machine']};
+const RATE=1.3;
+TEAM.forEach((n,i)=>{n.seed=i*1.37;n.bub='';n.bubT=0;n.flip=false;n.skills=SKILLS[n.id];n.about=ABOUT[n.id];n.quiz=QUIZ[n.id];n.greet=-1e9});
 const nm=n=>(S.names[n.id]||'').trim()||n.name;
 const first=n=>nm(n).split(' ')[0];
 
@@ -415,10 +431,10 @@ function say(n,text,done){
   stopVoice();if(!SY||!S.voice){done?.();return}
   const tok={n,u:[]};spk=tok;const parts=text.match(/[^.!?]+[.!?]*/g)||[text],v=voiceFor(n);let left=parts.length;
   const fin=()=>{if(--left<=0&&spk===tok){spk=null;done?.()}};
-  parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p.trim());if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.pitch=VOX[n.id][1];u.rate=1;u.onend=fin;u.onerror=fin;tok.u.push(u);try{SY.speak(u)}catch(e){fin()}});
+  parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p.trim());if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.pitch=VOX[n.id][1];u.rate=RATE;u.onend=fin;u.onerror=fin;tok.u.push(u);try{SY.speak(u)}catch(e){fin()}});
 }
 const talking=n=>!!spk&&spk.n===n;
-const introTxt=n=>`Hi! I'm ${nm(n)}, the studio's ${n.role.toLowerCase()}. ${n.about} The skills this job needs are ${listTxt(n.skills).toLowerCase()}. The tools I work with are ${listTxt(n.tools)}. Want to do my job one day? ${n.path} When you're ready, play my mini game: ${GAMES[n.game].title}!`;
+const introTxt=n=>`Hi! I'm ${first(n)}, the ${n.role}. ${n.about} I need ${listTxt(n.skills.slice(0,2)).toLowerCase()}. I use ${listTxt(n.tools.slice(0,2))}. Quick question, boss: ${n.quiz[0]}`;
 
 /* ---------- office objects ---------- */
 const OBJ=[
@@ -453,7 +469,7 @@ function renderDaily(){
 /* trophies */
 const TRO=[
  {id:'first',ic:'★',name:'First star',d:'Win your first star in any mini game.',ok:()=>totStars()>=1},
- {id:'meet',ic:'♪',name:'Good listener',d:'Listen to all 12 teammates talk about their jobs.',ok:()=>TEAM.every(n=>S.met[n.id])},
+ {id:'meet',ic:'♪',name:'Job expert',d:'Answer the job question of all 12 teammates.',ok:()=>TEAM.every(n=>S.met[n.id])},
  {id:'perfect',ic:'✦',name:'Perfectionist',d:'Get 3 stars in one mini game.',ok:()=>TEAM.some(n=>starsFor(n.game,S.best[n.game]||0)===3)},
  {id:'half',ic:'◐',name:'Halfway there',d:'Collect 18 stars.',ok:()=>totStars()>=18},
  {id:'goal',ic:'✓',name:'Studio complete',d:'Win at least 1 star from every teammate.',ok:()=>goalCount()===TEAM.length},
@@ -859,18 +875,33 @@ function openCard(n){
   $('cGame').textContent='Mini game: '+G.title;$('cHow').textContent=G.how;
   $('cStars').textContent=starTxt(starsFor(n.game,b));$('cBest').textContent=b?`Best: ${b} ${G.unit}`:'Not played yet';
   const DY=daily(),cd=$('cDaily');cd.hidden=DY.n!==n;cd.textContent=DY.done?"Today's challenge: done! Come back tomorrow.":`Today's challenge: score ${DY.target} ${G.unit} or more!`;
-  $('card').classList.add('on');$('card').firstElementChild.scrollTop=0;cardAt=performance.now();
-  const txt=introTxt(n),wait=!S.met[n.id]&&S.voice&&!!SY,pb=$('cPlay');
-  clearTimeout(lockT);pb.disabled=wait;pb.textContent=wait?`Listening to ${first(n)}…`:'Play mini game';$('cSkip').hidden=!wait;
-  if(wait)lockT=setTimeout(unlockPlay,(txt.length/12+3)*1000);
-  say(n,txt,()=>{if(cardN===n)unlockPlay()});
-  if(!coarse)(wait?$('cSkip'):pb).focus();
+  $('card').classList.add('on');$('card').firstElementChild.scrollTop=0;$('card').querySelector('details').open=false;cardAt=performance.now();
+  const wait=!S.met[n.id],pb=$('cPlay');
+  pb.disabled=wait;pb.textContent=wait?'Answer the question to play':'Play mini game';
+  renderQuiz(n);say(n,introTxt(n));
+  if(!coarse)(wait?$('qA').querySelector('button'):pb).focus();
 }
-let lockT=0;
-function unlockPlay(){clearTimeout(lockT);const pb=$('cPlay');pb.disabled=false;pb.textContent='Play mini game';$('cSkip').hidden=true;if(cardN&&!S.met[cardN.id]){S.met[cardN.id]=1;save();checkTro()}}
-function closeCard(){if(!$('card').classList.contains('on'))return;$('card').classList.remove('on');stopVoice();clearTimeout(lockT);cardN=null;$('cName').blur();if(!coarse)lastFocus?.focus?.()}
-$('cSkip').onclick=()=>{stopVoice();unlockPlay();$('cPlay').focus()};
-$('cVoice').onclick=()=>{if(!cardN)return;unlock();if(talking(cardN))stopVoice();else{if(!S.voice){S.voice=true;save();voBtn()}say(cardN,introTxt(cardN),()=>{if(cardN)unlockPlay()})}};
+/* the easy job question: the first right answer unlocks the mini game */
+function renderQuiz(n){
+  const[q,...opts]=n.quiz;$('qQ').textContent=q;$('qR').textContent='';
+  $('qA').innerHTML=shuffle(opts.map((t,i)=>({t,ok:i===0}))).map(o=>`<button class="btn alt sm" data-ok="${o.ok?1:0}">${o.t}</button>`).join('');
+  $('qA').querySelectorAll('button').forEach(b=>b.onclick=()=>answer(n,b));
+}
+function answer(n,b){
+  if(performance.now()-cardAt<350||cardN!==n)return;unlock();
+  if(b.dataset.ok==='1'){
+    $('qA').querySelectorAll('button').forEach(x=>x.disabled=x!==b);b.classList.add('right');
+    const msg=pick(['Correct! Well done.','Yes, that is right!','Great answer, boss!']);$('qR').textContent=msg+' Now play my mini game.';
+    buzz(25);[659,880].forEach((f,k)=>setTimeout(()=>beep(f,.12,'triangle',.06),k*110));
+    unlockPlay();say(n,msg+' Now try my mini game!');if(!coarse)$('cPlay').focus();
+  }else{
+    b.classList.add('wrong');b.disabled=true;$('qR').textContent='Not quite. Try again!';
+    buzz(40);beep(220,.18,'square',.04);say(n,'Not quite. Try again!');
+  }
+}
+function unlockPlay(){const pb=$('cPlay');pb.disabled=false;pb.textContent='Play mini game';if(cardN&&!S.met[cardN.id]){S.met[cardN.id]=1;save();checkTro()}}
+function closeCard(){if(!$('card').classList.contains('on'))return;$('card').classList.remove('on');stopVoice();cardN=null;$('cName').blur();if(!coarse)lastFocus?.focus?.()}
+$('cVoice').onclick=()=>{if(!cardN)return;unlock();if(talking(cardN))stopVoice();else{if(!S.voice){S.voice=true;save();voBtn()}say(cardN,introTxt(cardN))}};
 function voBtn(){$('vo').textContent=S.voice?'Voice on':'Voice off';$('vo').setAttribute('aria-pressed',S.voice)}
 $('vo').onclick=()=>{S.voice=!S.voice;save();voBtn();if(!S.voice)stopVoice()};
 function muBtn(){$('mu').textContent=S.music?'Music on':'Music off';$('mu').setAttribute('aria-pressed',S.music)}
