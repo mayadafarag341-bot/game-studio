@@ -2,7 +2,7 @@
 
 # 2D Pixeled Studio
 
-**Play it here:** https://mayadafarag341-bot.github.io/game-studio/
+**Play it here:** https://is.gd/2DPixeledStudio
 
 <img src="assets/qr-code.png" width="220" alt="QR code that opens the game">
 
