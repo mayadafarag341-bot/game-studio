@@ -1,5 +1,5 @@
 // Offline support: keeps the game playable without a connection once it has loaded once.
-const CACHE = 'studio-office-v4';
+const CACHE = 'studio-office-v5';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png'];
 
 self.addEventListener('install', e => {

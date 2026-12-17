@@ -234,8 +234,8 @@ const W=1920,H=560,GW=480,GH=320,TAU=Math.PI*2;
 const $=i=>document.getElementById(i);
 const cv=$('world'),cx=cv.getContext('2d');
 const DEFAULT_NAME='2D Pixeled Studio';
-const S={name:DEFAULT_NAME,best:{},names:{},met:{},voice:true,won:false,decorN:-1,music:false,pets:0,owl:false,tro:null,daily:{done:'',streak:0,best:0}};
-function loadS(d){if(!d||typeof d!=='object')return;if(typeof d.name==='string'&&d.name.trim())S.name=d.name;for(const k of['best','names','met'])if(d[k]&&typeof d[k]==='object')S[k]=d[k];for(const k of['voice','won','music','owl'])if(typeof d[k]==='boolean')S[k]=d[k];for(const k of['decorN','pets'])if(typeof d[k]==='number')S[k]=d[k];if(d.tro&&typeof d.tro==='object')S.tro=d.tro;if(d.daily&&typeof d.daily==='object')S.daily=Object.assign({done:'',streak:0,best:0},d.daily)}
+const S={name:DEFAULT_NAME,best:{},names:{},met:{},voice:true,won:false,decorN:-1,music:true,mv:1,pets:0,owl:false,tro:null,daily:{done:'',streak:0,best:0}};
+function loadS(d){if(!d||typeof d!=='object')return;if(typeof d.name==='string'&&d.name.trim())S.name=d.name;for(const k of['best','names','met'])if(d[k]&&typeof d[k]==='object')S[k]=d[k];for(const k of['voice','won','owl'])if(typeof d[k]==='boolean')S[k]=d[k];if(d.mv===1&&typeof d.music==='boolean')S.music=d.music;for(const k of['decorN','pets'])if(typeof d[k]==='number')S[k]=d[k];if(d.tro&&typeof d.tro==='object')S.tro=d.tro;if(d.daily&&typeof d.daily==='object')S.daily=Object.assign({done:'',streak:0,best:0},d.daily)}
 try{loadS(JSON.parse(localStorage.getItem('studio-office')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('studio-office',JSON.stringify(S))}catch(e){}};
 const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -245,7 +245,11 @@ const coarse=matchMedia('(pointer:coarse)').matches;
 
 /* ---------- audio ---------- */
 let AC=null,acted=false;
-function unlock(){acted=true;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function unlock(){acted=true;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{})}catch(e){}}
+/* phones only allow sound to start at the end of a tap, so unlock on every tap end, click and key press */
+['pointerup','touchend','click','keydown'].forEach(t=>addEventListener(t,unlock,{capture:true,passive:true}));
+/* play sound on iPhones even when the ring/silent switch is on silent (Safari 16.4 and later) */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 const buzz=(ms=12)=>{try{if(coarse&&navigator.vibrate)navigator.vibrate(ms)}catch(e){}};
 function beep(f=440,d=.1,type='square',v=.05){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+d+.02)}catch(e){}}
 /* chiptune background music: C, G, Am, F, with a lead line every other loop */
