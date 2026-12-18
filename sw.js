@@ -1,5 +1,5 @@
 // Offline support: keeps the game playable without a connection once it has loaded once.
-const CACHE = 'studio-office-v7';
+const CACHE = 'studio-office-v8';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'assets/icon.svg', 'assets/icon-192.png', 'assets/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,7 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin && !font) return;
   // Pages: network first so updates arrive, cache as a fallback. Everything else: cache first.
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); return r; }).catch(() => caches.match('index.html')));
+    e.respondWith(fetch(req.url, { cache: 'no-cache' }).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('index.html', copy)); return r; }).catch(() => caches.match('index.html')));
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
