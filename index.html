@@ -324,6 +324,7 @@ function drawPerson(c,L,x,y,s,t,o={}){
   box(c,-3.5,-50,7,5,2,shade(L.skin,-.12));
   c.save();c.beginPath();c.arc(0,-58,12,0,TAU);c.fillStyle=L.skin;c.fill();c.clip();c.fillStyle=shade(L.skin,-.12);c.fillRect(5,-72,10,30);c.restore();
   hairFront(c,L);
+  if(L.beard){c.fillStyle=L.beard;c.beginPath();c.arc(0,-58,12.6,.1*Math.PI,.9*Math.PI);c.quadraticCurveTo(0,-41.5,12.6*Math.cos(.1*Math.PI),-58+12.6*Math.sin(.1*Math.PI));c.fill()}
   const bl=((t+(o.seed||0)*1.7)%4.2)<.13;
   c.fillStyle='#1d1a26';
   if(bl){c.fillRect(-6,-57.5,4,1.4);c.fillRect(2,-57.5,4,1.4)}else{circ(c,-4.2,-57,1.8,'#1d1a26');circ(c,4.2,-57,1.8,'#1d1a26');circ(c,-3.7,-57.7,.6,'#fff');circ(c,4.7,-57.7,.6,'#fff')}
@@ -421,7 +422,7 @@ const TEAM=[
   path:'Study maths and statistics, learn spreadsheets and SQL, and practise finding stories in real data, such as your own game scores.',
   fact:'Knows the exact second most players finish level 1.',lines:['Level 3 is too hard. The numbers say so.','Players love the new map!','Let me make a chart.']},
  {id:'dir',name:'Karim',role:'Studio director',x:1350,y:496,game:'balance',
-  look:{skin:'#d9a37c',hair:'#8f8f8f',hs:'slick',suit:'#151515',shirt:'#ffffff',pants:'#151515',tie:'#ffc233',pocket:'#ffc233'},
+  look:{skin:'#c68e64',hair:'#5a5a5a',hs:'slick',suit:'#1f2a44',shirt:'#ffffff',pants:'#1f2a44',tie:'#ffc233',pocket:'#ffc233',beard:'#6e6e6e',tall:1.16},
   day:['Sets the goals for the studio','Plans the schedule and the budget','Hires new team members','Plays every game before it launches'],
   tools:['Business plans','Budgets','Schedules','Team meetings'],with:['Game designer','Data analyst','Every team lead'],
   path:'Get experience in one game job first, then learn leadership, business and budgeting. Many directors started as designers, artists or developers.',
@@ -901,15 +902,15 @@ function drawWorld(){cx.letterSpacing='0.5px';
   for(const o of ACT)if(o.x+o.w>cam-20&&o.x-o.w<cam+VW+20)L.push([o.y,()=>drawObj(c,o,T)]);
   L.push([CAT.y,()=>drawCat(c,CAT,T)]);
   for(const n of TEAM)L.push([n.y-1,()=>jobBoard(c,n)]);
-  for(const n of TEAM)L.push([n.y,()=>drawPerson(c,n.look,n.x,n.y,1,T,{seed:n.seed,flip:n.flip,talk:!!n.bub||talking(n)})]);
+  for(const n of TEAM)L.push([n.y,()=>drawPerson(c,n.look,n.x,n.y,n.look.tall||1,T,{seed:n.seed,flip:n.flip,talk:!!n.bub||talking(n)})]);
   L.push([P.y,()=>drawPerson(c,P.look,P.x,P.y,1,T,{walk:P.walk,flip:P.flip,seed:9})]);
   L.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
-  for(const n of TEAM)if(!(S.best[n.game]>0)&&n!==hover&&n!==nb){const by=n.y-86+Math.sin(T*4+n.seed)*2;circ(c,n.x,by,8,'#ffd23f');c.fillStyle='#1d1a26';c.font='800 13px Nunito,sans-serif';c.textAlign='center';c.fillText('!',n.x,by+4.5)}
-  for(const n of TEAM)if(n.bub&&n!==hover&&n!==nb)bubble(c,n.x,n.y-96,n.bub);
+  for(const n of TEAM)if(!(S.best[n.game]>0)&&n!==hover&&n!==nb){const by=n.y-86*(n.look.tall||1)+Math.sin(T*4+n.seed)*2;circ(c,n.x,by,8,'#ffd23f');c.fillStyle='#1d1a26';c.font='800 13px Nunito,sans-serif';c.textAlign='center';c.fillText('!',n.x,by+4.5)}
+  for(const n of TEAM)if(n.bub&&n!==hover&&n!==nb)bubble(c,n.x,n.y-96*(n.look.tall||1),n.bub);
   if(CAT.bub)bubble(c,CAT.x,CAT.y-52,CAT.bub);
-  if(hover)tag(c,hover.x,hover.y-80,first(hover)+' · '+hover.role,'Right-click to see the job');
+  if(hover)tag(c,hover.x,hover.y-80*(hover.look.tall||1),first(hover)+' · '+hover.role,'Right-click to see the job');
   else if(catHov&&!CAT.bub)tag(c,CAT.x,CAT.y-54,'Pixel, the office cat','Click to pet');
-  else if(nb)tag(c,nb.x,nb.y-80,first(nb)+' · '+nb.role,coarse?'Tap them or press Talk':'Right-click or press E');
+  else if(nb)tag(c,nb.x,nb.y-80*(nb.look.tall||1),first(nb)+' · '+nb.role,coarse?'Tap them or press Talk':'Right-click or press E');
   if(intro>0){c.globalAlpha=Math.min(1,intro);tag(c,P.x,P.y-80,'You, the studio boss','','#ff5a3c');c.globalAlpha=1}
   if(S.won){star(c,856,32,15,'#ffc233','#e0a526');c.fillStyle='#1d1a26';c.font='800 10px Nunito,sans-serif';c.textAlign='center';c.fillText('1',856,36)}
   c.setTransform(KK,0,0,KK,0,0);
@@ -923,7 +924,7 @@ function drawWorld(){cx.letterSpacing='0.5px';
 
 /* ---------- world input ---------- */
 function toWorld(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*VW+cam,(e.clientY-r.top)/r.height*H]}
-function npcAt(x,y){for(const n of TEAM)if(Math.abs(x-n.x)<(coarse?26:19)&&y>n.y-80&&y<n.y+10||(b=>Math.abs(x-b.x)<b.w/2&&y>b.y&&y<b.y+b.h)(jbBox(n)))return n;return null}
+function npcAt(x,y){for(const n of TEAM)if(Math.abs(x-n.x)<(coarse?26:19)&&y>n.y-80*(n.look.tall||1)&&y<n.y+10||(b=>Math.abs(x-b.x)<b.w/2&&y>b.y&&y<b.y+b.h)(jbBox(n)))return n;return null}
 const busy=()=>$('card').classList.contains('on')||$('win').classList.contains('on')||mg.on;
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const[x,y]=toWorld(e);hover=npcAt(x,y);catHov=!hover&&catAt(x,y);cv.style.cursor=hover||catHov?'pointer':'default'});
 cv.addEventListener('pointerleave',()=>{hover=null;catHov=false});
