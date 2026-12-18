@@ -65,6 +65,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-of
 .box h4{margin:16px 0 6px;font-size:16px}
 .box ul{margin:0;padding-left:20px}
 .box li{margin:2px 0}
+.pts{margin:0 0 10px!important;padding-left:0!important;list-style:none}.pts li{position:relative;padding-left:20px;font-weight:700;font-size:16px}.pts li::before{content:'';position:absolute;left:4px;top:.5em;width:8px;height:8px;border-radius:2px;background:var(--acc)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips span{background:var(--chip);border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 20px}
@@ -179,7 +180,7 @@ aside h3 span{font:800 15px Nunito,sans-serif;color:var(--muted)}
         <p class="role" id="cRole"></p>
         <input id="cName" maxlength="22" autocomplete="off" spellcheck="false" aria-label="Teammate name">
         <p class="rn">Tap the name to rename this teammate</p>
-        <p id="cAbout"></p>
+        <ul id="cAbout" class="pts"></ul>
         <div class="vrow"><button class="btn alt sm" id="cVoice">Listen again</button><span id="cSpk"></span></div>
       </div>
     </div>
@@ -434,23 +435,23 @@ const TEAM=[
 ];
 const SKILLS={anim:['Drawing','Timing','Acting out movement','Patience'],dev:['Logic','Maths','Problem solving','Teamwork'],art:['Drawing','Colour theory','Attention to detail','A strong style'],snd:['Careful listening','Music theory','Recording','Creativity'],ui:['Layout','Empathy for players','Clear thinking','Typography'],wr:['Storytelling','Writing dialogue','Imagination','Editing'],ca:['Imagination','Fast sketching','Shape and colour','Openness to feedback'],ta:['Art skills','Coding basics','Problem solving','Clear communication'],gd:['Creativity','Problem solving','Clear writing','Understanding players'],qa:['Patience','Attention to detail','Clear writing','Curiosity'],ld:['Spatial thinking','Game design','Playtesting','Planning'],cm:['Friendly writing','Listening','Patience','Social media know-how'],da:['Maths','Logic','Curiosity','Explaining numbers simply'],dir:['Leadership','Decision making','Business sense','A clear vision'],lo:['Speaking several languages','Cultural knowledge','Writing','Attention to detail']};
 const VOX={anim:['f',1.15],dev:['m',1],art:['f',1.25],snd:['m',.85],ui:['m',1.1],wr:['f',1],ca:['f',1.2],ta:['m',1.05],gd:['f',1.1],qa:['m',.95],ld:['m',.9],cm:['m',1.15],da:['f',.95],dir:['m',.8],lo:['f',1.05]};
-/* formal, simple job descriptions */
+/* simple job points (said as "I make ...", shown as a list) */
 const ABOUT={
- anim:'I bring the characters to life by making them move. I plan every run, jump and fall, so each movement looks smooth and natural.',
- dev:'I write the code that makes everything in the game work and respond. When you press a button, my code decides what happens next.',
- art:'I create the final artwork you see in the game: the characters, the ground and the backgrounds. I follow the concept art, so the whole game shares one style.',
- snd:'I create the sound effects, such as jumps and coins, and I compose the music. Good sound helps players feel the action and understand what is happening.',
- ui:'I design the buttons, the menus, the health bar and the score. My goal is to make the game easy to understand and comfortable to play.',
- wr:'I write the story, the dialogue and the personality of every character. A good story gives players a reason to keep playing.',
- ca:'I am the first person to draw how the game will look: the heroes, the monsters and the places. The other artists use my drawings as a guide before they begin.',
- ta:'I am the bridge between the artists and the programmers. I make sure every piece of art works correctly and runs smoothly inside the game.',
- gd:'I create the rules of the game: how you win, how you lose and how high the hero can jump. I write all of this in the Game Design Document, called the GDD.',
- qa:'I play the game many times to find errors, which we call bugs. I report each bug clearly, so the developers can fix it before the game is released.',
- ld:'I design the map of every level: where the gaps, the enemies and the coins go. I make each level fun to explore and a little more challenging than the last.',
- cm:'I speak with our players every day and listen to their opinions. I share their feedback with the team, so we can keep improving the game.',
- da:'I study the numbers to understand how people play our game. I find where players get stuck or stop playing, so the team can make it better.',
- dir:'I lead the whole studio and manage the schedule and the budget. I make the big decisions and make sure everyone can do their best work.',
- lo:'I translate the game into other languages and adapt it to the culture of each country. This way, players all over the world can enjoy it in their own language.'
+ anim:['Make the characters move','Plan every run, jump and fall','Use squash and stretch for bouncy jumps'],
+ dev:['Write the code for the game','Make every button work','Fix the bugs that QA finds'],
+ art:['Draw the final art you see in the game','Draw characters, ground and backgrounds','Follow the concept art'],
+ snd:['Make the sound effects','Compose the music','Help players feel the action'],
+ ui:['Design the buttons and menus','Design the health bar and score','Make the game easy to use'],
+ wr:['Write the story','Write what the characters say','Give each character a personality'],
+ ca:['Draw the first ideas, before the game is built','Design the heroes, monsters and places','Give the other artists a guide'],
+ ta:['Connect the artists and the programmers','Put the art into the game engine','Make the art run smoothly'],
+ gd:['Make the rules of the game','Decide how you win and lose','Write the Game Design Document, the GDD'],
+ qa:['Play the game again and again','Find errors, called bugs','Write a report for each bug'],
+ ld:['Design the map of each level','Place the gaps, enemies and coins','Make each level a bit harder'],
+ cm:['Talk with the players every day','Listen to their opinions','Share their feedback with the team'],
+ da:['Study the numbers of the game','Find where players get stuck','Help the team fix the hard parts'],
+ dir:['Lead the whole studio','Manage the schedule and the budget','Make the big decisions'],
+ lo:['Translate the game into other languages','Make names and jokes fit each culture','Help players everywhere enjoy it']
 };
 /* job questions: [question, right answer, wrong, wrong, wrong]. Each card picks one at random,
    or asks which skill or tool the teammate just named, so you have to listen. */
@@ -494,7 +495,7 @@ function say(n,text,done){
   parts.forEach(p=>{const u=new SpeechSynthesisUtterance(p.trim());if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.pitch=VOX[n.id][1];u.rate=RATE;u.onend=fin;u.onerror=fin;tok.u.push(u);try{SY.speak(u)}catch(e){fin()}});
 }
 const talking=n=>!!spk&&spk.n===n;
-const introTxt=n=>`Hi! I'm ${first(n)}, the ${n.role}. ${n.about} I need ${listTxt(n.skills.slice(0,2)).toLowerCase()}. I use ${listTxt(n.tools.slice(0,2))}. Quick question, boss: ${n.curQ[0]}`;
+const introTxt=n=>`Hi! I'm ${first(n)}, the ${n.role}. ${n.about.map(p=>'I '+p[0].toLowerCase()+p.slice(1)+'.').join(' ')} I need ${listTxt(n.skills.slice(0,2)).toLowerCase()}. I use ${listTxt(n.tools.slice(0,2))}. Quick question, boss: ${n.curQ[0]}`;
 
 /* ---------- office objects ---------- */
 const OBJ=[
@@ -872,6 +873,21 @@ function clock(c){
   c.strokeStyle='#1d1a26';c.lineCap='round';c.lineWidth=2.5;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.sin(h*TAU/12)*8,y-Math.cos(h*TAU/12)*8);c.stroke();
   c.lineWidth=1.6;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.sin(m*TAU/60)*13,y-Math.cos(m*TAU/60)*13);c.stroke();c.lineCap='butt';circ(c,x,y,2,'#ff5a3c');
 }
+/* small chalkboard beside each teammate, with the job title */
+const JB={dx:46,w:80,bot:44};
+try{document.fonts.ready.then(()=>TEAM.forEach(n=>n.jb=null))}catch(e){}
+function jbLines(c,txt,maxW){const ws=txt.split(' ');for(const fs of[12,11,10,9]){c.font=`800 ${fs}px Nunito,sans-serif`;const L=[];let cur='';for(const w of ws){const t=cur?cur+' '+w:w;if(c.measureText(t).width<=maxW||!cur)cur=t;else{L.push(cur);cur=w}}L.push(cur);if(L.length<=(fs>10?2:3)&&L.every(l=>c.measureText(l).width<=maxW))return[L,fs]}return[[txt],9]}
+const jbBox=n=>{const[L,fs]=n.jb||[[n.role],12],h=L.length*(fs+2)+12;return{x:n.x+JB.dx,y:n.y-JB.bot-h,w:JB.w,h}};
+function jobBoard(c,n){
+  if(!n.jb)n.jb=jbLines(c,n.role.replace(' and ',' & '),JB.w-12);
+  const[L,fs]=n.jb,{x,y,w,h}=jbBox(n);
+  c.fillStyle='#6b4423';c.fillRect(x-w/2+8,y+h,4,JB.bot-2);c.fillRect(x+w/2-12,y+h,4,JB.bot-2);
+  ell(c,x,n.y-1,w/2-4,3,'rgba(0,0,0,.12)');
+  box(c,x-w/2,y,w,h,4,'#8b5a2b');box(c,x-w/2+3,y+3,w-6,h-6,2,'#2f5d46');
+  c.fillStyle='#a8743f';c.fillRect(x-w/2+6,y+h-1,w-12,3);c.fillStyle='#fff';c.fillRect(x+w/2-18,y+h-3,7,2);
+  c.font=`800 ${fs}px Nunito,sans-serif`;c.textAlign='center';c.fillStyle='#f4f1de';
+  const lh=fs+2,y0=y+h/2-(L.length-1)*lh/2+fs*.36;L.forEach((l,i)=>c.fillText(l,x,y0+i*lh));
+}
 function drawWorld(){cx.letterSpacing='0.5px';
   const c=cx;c.setTransform(1,0,0,1,0,0);c.drawImage(bg,cam*KK,0,VW*KK,H*KK,0,0,cv.width,cv.height);c.setTransform(KK,0,0,KK,-cam*KK,0);
   const nb=nearN;
@@ -884,6 +900,7 @@ function drawWorld(){cx.letterSpacing='0.5px';
   const L=[];
   for(const o of ACT)if(o.x+o.w>cam-20&&o.x-o.w<cam+VW+20)L.push([o.y,()=>drawObj(c,o,T)]);
   L.push([CAT.y,()=>drawCat(c,CAT,T)]);
+  for(const n of TEAM)L.push([n.y-1,()=>jobBoard(c,n)]);
   for(const n of TEAM)L.push([n.y,()=>drawPerson(c,n.look,n.x,n.y,1,T,{seed:n.seed,flip:n.flip,talk:!!n.bub||talking(n)})]);
   L.push([P.y,()=>drawPerson(c,P.look,P.x,P.y,1,T,{walk:P.walk,flip:P.flip,seed:9})]);
   L.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
@@ -906,7 +923,7 @@ function drawWorld(){cx.letterSpacing='0.5px';
 
 /* ---------- world input ---------- */
 function toWorld(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*VW+cam,(e.clientY-r.top)/r.height*H]}
-function npcAt(x,y){for(const n of TEAM)if(Math.abs(x-n.x)<(coarse?26:19)&&y>n.y-80&&y<n.y+10)return n;return null}
+function npcAt(x,y){for(const n of TEAM)if(Math.abs(x-n.x)<(coarse?26:19)&&y>n.y-80&&y<n.y+10||(b=>Math.abs(x-b.x)<b.w/2&&y>b.y&&y<b.y+b.h)(jbBox(n)))return n;return null}
 const busy=()=>$('card').classList.contains('on')||$('win').classList.contains('on')||mg.on;
 cv.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const[x,y]=toWorld(e);hover=npcAt(x,y);catHov=!hover&&catAt(x,y);cv.style.cursor=hover||catHov?'pointer':'default'});
 cv.addEventListener('pointerleave',()=>{hover=null;catHov=false});
@@ -955,7 +972,7 @@ let cardN=null,lastFocus=null,cardAt=0;
 const chips=a=>a.map(s=>`<span>${s}</span>`).join('');
 function openCard(n){
   cardN=n;lastFocus=document.activeElement;hover=null;KEY.l=KEY.r=KEY.u=KEY.d=0;const G=GAMES[n.game],b=S.best[n.game]||0;
-  $('cRole').textContent=n.role;$('cName').value=nm(n);$('cAbout').textContent=n.about;
+  $('cRole').textContent=n.role;$('cName').value=nm(n);$('cAbout').innerHTML=n.about.map(p=>`<li>${p}</li>`).join('');
   $('cDay').innerHTML=n.day.map(d=>`<li>${d}</li>`).join('');$('cPath').textContent=n.path;
   $('cSkills').innerHTML=chips(n.skills);$('cTools').innerHTML=chips(n.tools);$('cWith').innerHTML=chips(n.with);$('cFact').textContent='Fun fact: '+n.fact;
   $('cGame').textContent='Mini game: '+G.title;$('cHow').textContent=G.how;
