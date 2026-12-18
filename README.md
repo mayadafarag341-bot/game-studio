@@ -49,7 +49,7 @@ The game is also a small installable web app (`manifest.webmanifest`, `sw.js` an
 | Omar Farouk | Level designer | Level builder: place blocks to make a path from the hero to the flag |
 | Rami Aziz | Community manager | Fast replies: type the answers to player messages |
 | Priya Nair | Data analyst | Chart questions: read a chart of players per day and tap the right answer |
-| Adam Khalil | Studio director | Keep it balanced: keep four teams' budgets from running out |
+| Karim Khalil | Studio director | Keep it balanced: keep four teams' budgets from running out |
 | Sofia Rossi | Localization specialist | Say hello: match a greeting to the flag of its country |
 
 Progress, settings, the studio name and teammate names are saved in the browser's local storage.
